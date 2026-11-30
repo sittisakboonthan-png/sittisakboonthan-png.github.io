@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>STYLE PLAY</title>
+<script>
+// Links shared on Instagram/LINE sometimes arrive as /%23/sell (the # gets encoded). Send them to the real page (/#/sell).
+(function(){var p=location.pathname;try{p=decodeURIComponent(p)}catch(e){}
+var i=p.indexOf('#');if(i>-1){location.replace('/'+p.slice(i)+location.search);return}
+var r=p.replace(/^\/+|\/+$/g,'');location.replace('/'+(r?'#/'+r:''));})();
+</script></head><body><p><a href="/">STYLE PLAY</a></p></body></html>
