@@ -1208,7 +1208,11 @@ else if(a=='save'){if(!o||GC.saved)return;S.o.push({id:'u'+Date.now(),n:o.n,it:o
 else if(a=='shop'){GC.shop=!GC.shop;render();setTimeout(function(){var e=document.getElementById(GC.shop?'gshop':'gres');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)}}
 
 // KEEP: #/sell is the shop landing page linked in every StylePlay invitation (IG DMs, emails, posts). Do not remove the page or the 'sell' route.
-function pgSell(){var pct=window.lgN?lgN('commission_pct',5):5,days=window.lgN?lgN('ship_days',3):3,ex=590,fee=window.bfFee?bfFee(ex):Math.round(ex*pct/100);
+// count one visit per browser per day to key pages (sell page), with where the visitor came from; never blocks the page
+function spVisit(page){try{var d=new Date(Date.now()+7*3600e3).toISOString().slice(0,10),k='spv_'+page+'_'+d;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+var q=new URLSearchParams(location.search).get('src')||'',r=document.referrer||'',src=/^(dm|bio|email|post)$/.test(q)?q:(/instagram\./.test(r)?'bio':(r&&r.indexOf(location.host)<0?'other':'direct'));
+try{fetch(SB_URL+'/rest/v1/rpc/sp_page_visit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({p_page:page,p_source:src})}).catch(function(){})}catch(e){}}
+function pgSell(){if(window.spVisit)spVisit('sell');var pct=window.lgN?lgN('commission_pct',5):5,days=window.lgN?lgN('ship_days',3):3,ex=590,fee=window.bfFee?bfFee(ex):Math.round(ex*pct/100);
 var st=(typeof SK=='function'?SK():['Korean','Minimal','Streetwear','Y2K','Casual']).map(function(k){return '<a href="#/style/'+esc(k)+'"><span>'+esc(k)+'</span></a>'}).join('');
 var cta=(window.AU&&AU.user)?'<a class="btn" href="#/partner">กรอกข้อมูลร้าน</a>':'<a class="btn" href="#/partner">สมัครเปิดร้าน (ฟรี)</a>';
 var card=function(t,d){return '<div style="border:1px solid rgba(127,127,127,.25);border-radius:16px;padding:18px"><h3 style="margin:0 0 6px;font-size:17px">'+t+'</h3><p class="mu" style="margin:0">'+d+'</p></div>'};
