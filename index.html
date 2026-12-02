@@ -1447,7 +1447,7 @@ var SV_ST={draft:'Draft',pending_review:'Pending Review',changes_requested:'Need
 var SV_COL={'Live':'linear-gradient(90deg,#ffe2b2,#bfe3ff)','Approved':'linear-gradient(90deg,#ffe2b2,#bfe3ff)','Active':'#c8f0d2','Resolved':'#c8f0d2','Pending Review':'#fff0b8','In progress':'#fff0b8','Open':'#fff0b8','Needs Changes':'#ffb3c6','Rejected':'#ffb3c6','Paused':'#ffb3c6','Hidden':'#e4e6ee','Draft':'#e4e6ee','Removed':'#e4e6ee'};
 function svPill(s){var t=SV_ST[s]||s;return '<span class="sp2" style="background:'+(SV_COL[t]||'#e4e6ee')+'">'+esc(t)+'</span>'}
 function svDate(d){try{return d?new Date(d).toLocaleDateString():''}catch(e){return ''}}
-function svImgUrl(bucket,path){return /^[\w\-./]+$/.test(path||'')&&path.indexOf('..')<0?SB_URL+'/storage/v1/object/public/'+bucket+'/'+path:''}
+function svImgUrl(bucket,path){if(/^\/assets\/demo\/[\w\-]+\.jpg$/.test(path||''))return path;return /^[\w\-./]+$/.test(path||'')&&path.indexOf('..')<0?SB_URL+'/storage/v1/object/public/'+bucket+'/'+path:''}
 function svHttps(u){u=String(u||'').trim();return /^https:\/\/[^\s<>"'`\\]+$/i.test(u)&&!!safeUrl(u)}
 function svEmail(v){v=String(v||'').trim();return v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
 function svOn(){return !window.claude}
