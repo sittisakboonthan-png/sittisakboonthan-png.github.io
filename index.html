@@ -3424,11 +3424,11 @@ Object.assign(TX,{'Drag to move · drag the corner dot to resize':'ลากเ�
 
 // ---------- Shipping label (ใบปะหน้า) ----------
 // Everything stays in this browser: the sender is saved here as a default, the recipient is never stored or sent anywhere.
-var LB={sz:'A6',to:{},from:null,ord:null,err:{}};
+var LB=LB||{sz:'A6',to:{},from:null,ord:null,err:{}};
 (function(){var st=document.createElement('style');st.textContent='.in.bad{border-color:#c0392b!important;box-shadow:0 0 0 2px #c0392b22}';document.head.appendChild(st)})();
 function lbFromLoad(){if(LB.from)return LB.from;try{LB.from=JSON.parse(localStorage.getItem('sp_lbl_from')||'null')}catch(e){}if(!LB.from){var st=window.SH&&SH.so&&SH.so.store;LB.from={name:'',shop:st&&st.name||'',phone:'',addr:'',post:''}}return LB.from}
 function lbIn(grp,k,lab,ph,mx,type){var v=LB[grp][k]||'',bad=LB.err[grp+'.'+k];return '<label class="fl" style="margin:0 0 8px"><span class="mu">'+tx(lab)+'</span><input class="in'+(bad?' bad':'')+'" data-lb="'+grp+'.'+k+'" value="'+esc(v)+'" maxlength="'+(mx||120)+'"'+(type?' inputmode="'+type+'"':'')+(ph?' placeholder="'+esc(tx(ph))+'"':'')+'>'+(bad?'<span style="color:#c0392b;font-size:13px">'+tx(bad)+'</span>':'')+'</label>'}
-function pgLabel(oid){lbFromLoad();
+function pgLabel(oid){if(!LB)LB={sz:'A6',to:{},from:null,ord:null,err:{}};lbFromLoad();
 if(oid&&LB.ord!=oid){LB.ord=oid;LB.to={};var os=window.SH&&SH.so&&SH.so.os||[],o=os.filter(function(x){return x.id==oid})[0];
  if(o){var a=o.ship_to||{};LB.to={name:a.name||'',phone:a.phone||'',house:a.address||'',village:'',road:'',sub:a.subdistrict||'',dist:a.district||'',prov:a.province||'',post:a.postcode||'',code:o.code||'',carrier:o.carrier||'',track:o.tracking_no||''};LB.found=true}else LB.found=false}
 setTimeout(lbDraw,0);
@@ -3446,8 +3446,9 @@ return '<div class="w pg"><div class="sh"><h1 class="h2">'+tx('Shipping label')+
 +'<div class="rw" style="margin-top:12px"><button class="btn" data-lbgo="pdf">'+tx('Download PDF')+'</button><button class="btn g" data-lbgo="print">'+tx('Print')+'</button></div>'
 +'<p class="mu" style="margin:10px 0 0;font-size:13px">'+tx('A general label you print yourself. It is not an official carrier label.')+'</p></div></div></div></div>'}
 function lbMM(){return LB.sz=='A5'?[148,210]:[105,148]}
-function lbWrap(c,t,w){var out=[],line='';String(t||'').split(/(\s+)/).forEach(function(tok){var test=line+tok;if(c.measureText(test).width<=w||!line.trim()){if(c.measureText(test).width<=w)line=test;else{ // a single long token: break by characters
- var buf='';for(var i=0;i<tok.length;i++){if(c.measureText(line+buf+tok[i]).width>w){out.push(line+buf);line='';buf=''}buf+=tok[i]}line+=buf}}else{out.push(line.trim());line=tok.trim()?tok:''}});if(line.trim())out.push(line.trim());return out}
+function lbWrap(c,t,w){var str=String(t||''),seg=[];try{if(window.Intl&&Intl.Segmenter){var it=new Intl.Segmenter('th',{granularity:'word'}).segment(str);for(var x of it)seg.push(x.segment)}}catch(e){}if(!seg.length)seg=str.split(/(\s+)/);
+var out=[],line='';seg.forEach(function(tok){if(c.measureText(line+tok).width<=w){line+=tok;return}if(line.trim())out.push(line.trim());line='';if(!tok.trim())return;
+ if(c.measureText(tok).width<=w){line=tok;return}for(var i=0;i<tok.length;i++){if(c.measureText(line+tok[i]).width>w&&line){out.push(line);line=''}line+=tok[i]}});if(line.trim())out.push(line.trim());return out}
 function lbDraw(){var cv=document.getElementById('lbc');if(!cv)return;var mm=lbMM(),D=300/25.4,W=Math.round(mm[0]*D),H=Math.round(mm[1]*D);cv.width=W;cv.height=H;var c=cv.getContext('2d'),f=LB.from,t=LB.to,ff=getComputedStyle(document.body).fontFamily||'sans-serif',u=W/105;
 c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.strokeStyle='#000';c.textBaseline='top';var m=5*u,x0=m,w0=W-2*m;
 // block writer: shrinks the font until the text fits the box
