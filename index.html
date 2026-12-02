@@ -1407,7 +1407,7 @@ var st={},sn={},cn={},ps={},im={},G={men:'Men',women:'Women',unisex:'Unisex'},do
 (r[7].data||[]).forEach(function(x){if(x.key=='orders'&&x.value&&typeof x.value=='object')SBC.ord=x.value});
 r[1].data.forEach(function(s){st[s.id]=s});r[3].data.forEach(function(s){sn[s.slug]=s.name});r[4].data.forEach(function(c){cn[c.slug]=c.name});
 r[2].data.forEach(function(x){if(sn[x.style_slug])(ps[x.product_id]=ps[x.product_id]||[]).push(sn[x.style_slug])});
-r[5].data.forEach(function(x){if(/^[\w\-./]+$/.test(x.storage_path||''))(im[x.product_id]=im[x.product_id]||[]).push(SB_URL+'/storage/v1/object/public/product-images/'+x.storage_path)});
+r[5].data.forEach(function(x){var u=svImgUrl('product-images',x.storage_path);if(u)(im[x.product_id]=im[x.product_id]||[]).push(u)});
 Object.keys(st).forEach(function(k){parts.push({id:'sb:'+k,name:sbTxt(st[k].name,80),store:sbTxt(st[k].name,80),status:'Active',website:sbTxt(st[k].website,500),logo:''})});
 r[0].data.forEach(function(d){var s=st[d.store_id],cat=cn[d.category_slug],sty=ps[d.id];if(!s||!cat||!sty||!sty.length)return;   // needs an active store, a known category and at least one known style
 var id=typeof d.legacy_id=='string'&&/^[\w\-:.]{1,80}$/.test(d.legacy_id)?d.legacy_id:d.id,a=d.attributes&&typeof d.attributes=='object'?d.attributes:{};
