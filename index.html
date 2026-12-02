@@ -355,8 +355,9 @@ return '<section class="hero"><div class="w hh">'+(window.slHome?slHome():'')+'<
 +'<section class="sec w"><div class="sh"><h2>Featured outfits</h2><a class="btn g s" href="#/discover">More looks</a></div><div class="g">'+(window.uxBuyFirst?uxBuyFirst:function(x){return x})(OUT.filter(function(o){return o.featured}).concat(OUT.filter(function(o){return !o.featured}))).slice(0,4).map(function(o){return oc(o)}).join('')+'</div></section>'+shHomeShops()
 +'<section class="sec w"><h2 class="sh">How STYLE PLAY works</h2><div class="steps"><div><b>1</b><h3>Discover</h3><p>Explore styles and complete looks from Korean to Y2K.</p></div><div><b>2</b><h3>Mix and match</h3><p>Add, remove or swap any piece. Pair a Y2K top with streetwear shoes.</p></div><div><b>3</b><h3>Save and shop</h3><p>Save your outfit, then buy from real shops right here, or visit their store.</p></div></div></section>'
 +'<section class="sec w"><h2 class="sh">Coming next</h2><div class="soon"><span>AI Stylist</span><span>Avatar dress-up</span><span>Virtual try-on</span><span>MBTI style</span><span>Social looks</span><span>Occasion</span><span>Budget</span><span>Color</span><span>Era</span></div></section><footer>STYLE PLAY brings independent fashion shops together. Each shop sells and ships its own products, and you pay the shop directly. <a href="#/admin"><u>Admin</u></a> · <a href="#/partner"><u>For partners</u></a>'+(window.lgFooter?lgFooter():'')+'</footer>'}
-function discover(){var g=S.gd,s=S.ds,gc=g[0].toLowerCase(),PA=Object.keys(P).map(function(i){return P[i]}).filter(function(p){return !p.unl&&(s=='All Styles'||p.styles.indexOf(s)>-1)&&(g=='All'||p.gender==g||p.gender=='Unisex')}),PN=PA.filter(function(p){return !P0[p.id]}),PD=PA.filter(function(p){return P0[p.id]}),DR=shDisc(PA),PL=DR.list;var L=OUT.filter(function(o){return(g=='All'||o.g==gc||o.g=='u')&&(s=='All Styles'||inSty(o,s))});
-return '<div class="w pg"><h1 class="h2" style="margin-bottom:18px">Discover</h1><p class="lb">For</p>'+chips(['All','Men','Women','Unisex'],g,'dg')+'<p class="lb">Style</p>'+chips(['All Styles'].concat(SK()),s,'ds')+(function(){var PR=shDiscHead(DR)+'<h2 class="sp" id="dprod">'+(S.dq?esc(tx('Results for “'+S.dq+'”')):'Products')+' <span class="mu">'+PL.length+' items</span></h2><div class="g gp">'+PL.map(pc).join('')+'</div>'+(DR.more?'<p style="text-align:center;margin-top:16px"><button class="btn g" data-a="sh_more">Show more</button></p>':''),
+function hasPh(p){return !!(p.cut||p.image||(p.images&&p.images.length))}
+function discover(){var g=S.gd,s=S.ds,ph=S.dph||'All items',gc=g[0].toLowerCase(),PA=Object.keys(P).map(function(i){return P[i]}).filter(function(p){return !p.unl&&(s=='All Styles'||p.styles.indexOf(s)>-1)&&(g=='All'||p.gender==g||p.gender=='Unisex')&&(ph=='All items'||(ph=='With photo')==hasPh(p))}),PN=PA.filter(function(p){return !P0[p.id]}),PD=PA.filter(function(p){return P0[p.id]}),DR=shDisc(PA),PL=DR.list;var L=OUT.filter(function(o){return(g=='All'||o.g==gc||o.g=='u')&&(s=='All Styles'||inSty(o,s))});
+return '<div class="w pg"><h1 class="h2" style="margin-bottom:18px">Discover</h1><p class="lb">For</p>'+chips(['All','Men','Women','Unisex'],g,'dg')+'<p class="lb">Style</p>'+chips(['All Styles'].concat(SK()),s,'ds')+'<p class="lb">Photo</p>'+chips(['All items','With photo','No photo'],ph,'dph')+(function(){var PR=shDiscHead(DR)+'<h2 class="sp" id="dprod">'+(S.dq?esc(tx('Results for “'+S.dq+'”')):'Products')+' <span class="mu">'+PL.length+' items</span></h2><div class="g gp">'+PL.map(pc).join('')+'</div>'+(DR.more?'<p style="text-align:center;margin-top:16px"><button class="btn g" data-a="sh_more">Show more</button></p>':''),
 LK='<h2 class="sp" id="dlooks">Outfits <span class="mu">'+L.length+' looks</span></h2>'+(L.length?'<div class="g">'+L.map(function(o){return oc(o)}).join('')+'</div>':'<p class="mu">No looks match those filters. Try All Styles.</p>');
 return S.dq?PR+LK:LK+PR})()+'</div>'}
 function sty(k){var s=STY[k];if(!s)return home();var ord=s.order||[],L=OUT.filter(function(o){return inSty(o,k)});L.sort(function(a,b){var i=ord.indexOf(a.id),j=ord.indexOf(b.id);return(i<0?1e6:i)-(j<0?1e6:j)});
@@ -1276,7 +1277,7 @@ else if(a=='add'){if(S.chg!=null){S.d.it[S.chg]=id;S.chg=null;S.am=false;toast('
 else if(a=='rm'){S.d.it.splice(+id,1);toast('Item removed')}
 else if(a=='chg'){S.chg=+id;S.fl={s:'All Styles',c:P[S.d.it[+id]].cat};S.am=true;S.sq='';S.rs=1}
 else if(a=='cancel'){S.chg=null}
-else if(a=='fs'){S.fl.s=id;S.rs=1}else if(a=='fc'){S.fl.c=id;S.rs=1}else if(a=='ds')S.ds=id;else if(a=='dg')S.gd=id;
+else if(a=='fs'){S.fl.s=id;S.rs=1}else if(a=='fc'){S.fl.c=id;S.rs=1}else if(a=='ds')S.ds=id;else if(a=='dg')S.gd=id;else if(a=='dph')S.dph=id;
 else if(a=='new'){S.d={id:null,name:'My look',it:[]};S.chg=null}
 else if(a=='saveo'){var d=S.d;if(!d.it.length){toast('Add at least one item first');return}
  d.name=d.name.trim()||'My look';
@@ -3392,6 +3393,8 @@ Object.assign(TX,{'Item prices include the STYLE PLAY service fee':'ราคา
 'Customers will see':'ลูกค้าจะเห็นราคา','incl. STYLE PLAY service fee, paid by the customer. You get your full price.':'รวมค่าบริการ STYLE PLAY ที่ลูกค้าจ่าย ร้านได้เต็มราคาที่ตั้ง'});
 TR.push([/^(\d+) service fee slips waiting for you to confirm\.$/,'มีสลิปค่าบริการ $1 รายการรอคุณยืนยัน']);
 
+
+Object.assign(TX,{'Photo':'รูปสินค้า','All items':'ทั้งหมด','With photo':'มีรูป','No photo':'ไม่มีรูป'});
 </script>
 </body>
 </html>
