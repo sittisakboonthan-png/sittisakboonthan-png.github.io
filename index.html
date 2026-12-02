@@ -1432,7 +1432,7 @@ var nDemo=docs.filter(function(d){return d.demo}).length,nReal=docs.length-nDemo
 if(!window.claude){CAT.products=docs;CAT.partners=parts;CAT.styles=sdoc;CAT.categories=cdoc;CAT.outfits=odoc;CAT.settings=[{id:'site',hideDemo:!!set.hideDemo}];applyCat()}
 }catch(e){SBC.ready=false}finally{SBC.busy=false}}
 // absolute image links (Supabase Storage) are used as they are; anything else is a Claude asset id
-function sbImg(i){return /^https:\/\//.test(i)?i:'/_blob/'+i}
+function sbImg(i){return /^https:\/\//.test(i)||/^\/assets\/demo\/[\w\-]+\.jpg$/.test(i||'')?i:'/_blob/'+i}
 // count one outbound click; never delays or blocks the link itself
 function sbTrack(pid,src){var u=SBC.map[pid];if(!u||AU.mode!='ready')return;
 try{fetch(SB_URL+'/functions/v1/track-click',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({product_id:u,source:src||'other'})}).catch(function(){})}catch(e){}}
