@@ -3575,5 +3575,45 @@ async function shrGo(id){if(SHR.busy)return;var o=getO(id);if(!o)return;SHR.busy
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="shr"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();shrGo(b.getAttribute('data-id'))},true);
 (function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Share as picture (IG Story)':'แชร์เป็นรูป (IG Story)','Making your picture…':'กำลังสร้างรูป…','Picture saved':'บันทึกรูปแล้ว','Could not make the picture. Please try again.':'สร้างรูปไม่สำเร็จ ลองอีกครั้งนะ'});
 </script>
+<script>
+// ---------- gacha: pick which parts to shuffle (head to toe), shuffle from my saved items, and re-roll one piece at a time (no cost, all in the browser) ----------
+GC.src=GC.src||'all';GC.tmp=[];GC.parts=GC.parts||{hat:1,top:1,outer:1,bottom:1,shoes:1,bag:1,acc:1};
+var GF_PARTS=[['hat','🧢','Hat'],['top','👕','Top / dress'],['outer','🧥','Outerwear'],['bottom','👖','Pants / skirt'],['shoes','👟','Shoes'],['bag','👜','Bag'],['acc','💍','Accessories']];
+function gfPart(i){var k=lkGrp(P[i]);return k=='dress'?'top':k}
+function gfSrc(){var st=GC.st,ids=GC.src=='fav'?(S.f&&S.f.p||[]).filter(function(i){return P[i]}):Object.keys(P).filter(function(i){return st=='All Styles'||P[i].styles.indexOf(st)>-1});return ids}
+function gfGroups(ids){var g={};(ids||gfSrc()).forEach(function(i){var k=lkGrp(P[i]);(g[k]=g[k]||[]).push(i)});return g}
+function gfCan(){var g=gfGroups(),on=GC.parts;return GF_PARTS.some(function(p){return on[p[0]]&&(g[p[0]]||(p[0]=='top'&&g.dress))})}
+function gfRand(a,not){var b=(a||[]).filter(function(x){return x!=not});return b.length?b[Math.floor(Math.random()*b.length)]:null}
+function gfNew(base,it){var o={id:'gf'+Date.now().toString(36)+Math.floor(Math.random()*1e5),n:base&&base.n||(LG()=='th'?'ลุคสุ่มจากของที่ฉันชอบ':'Random look from my saves'),it:it.filter(Boolean).sort(function(a,b){var r=function(i){return GF_PARTS.map(function(x){return x[0]}).indexOf(gfPart(i))};return r(a)-r(b)})};if(base&&base.styles)o.styles=base.styles;GC.tmp.push(o);if(GC.tmp.length>80)GC.tmp.shift();return o}
+function gfOne(){var g=gfGroups(),on=GC.parts,it=[];
+  var dress=on.top&&g.dress&&(!on.bottom||!g.bottom||!g.top||Math.random()<.35);
+  if(dress)it.push(gfRand(g.dress));else{if(on.top)it.push(gfRand(g.top));if(on.bottom)it.push(gfRand(g.bottom))}
+  ['hat','outer','shoes','bag','acc'].forEach(function(k){if(on[k])it.push(gfRand(g[k]))});
+  return gfNew(null,it)}
+function gfAllOn(){return GF_PARTS.every(function(p){return GC.parts[p[0]]})}
+var gfGetO0=getO;getO=function(id){return gfGetO0(id)||GC.tmp.filter(function(o){return o.id==id})[0]};
+var gfMake0=gmake;gmake=function(){
+  if(GC.src!='fav'){var r=gfMake0();if(!r||gfAllOn())return r;var cut=function(o){var it=o.it.filter(function(i){return P[i]&&GC.parts[gfPart(i)]});return it.length?gfNew(o,it):null};
+    var pool=r.pool.slice(0,12).map(cut).filter(Boolean),w=cut(r.o);return w?{o:w,pool:pool.length?pool:[w]}:null}
+  if(!gfCan())return null;var pool=[];for(var i=0;i<8;i++)pool.push(gfOne());pool=pool.filter(function(o){return o.it.length});return pool.length?{o:pool[pool.length-1],pool:pool}:null};
+// re-roll one piece: swap it for another item of the same part from the current source, keep everything else
+function gfSwap(n){var o=GC.res&&getO(GC.res.id);if(!o)return;var cur=o.it[n],k=lkGrp(P[cur]),g=gfGroups(),pool=(g[k]||[]).concat(k=='dress'&&GC.parts.top&&!GC.parts.bottom?g.top||[]:[]);
+  var nx=gfRand(pool.filter(function(i){return o.it.indexOf(i)<0}),cur);if(!nx){toast('No other items for this part.');return}
+  var it=o.it.slice();it[n]=nx;var c=gfNew(o,it);GC.res={id:c.id};GC.saved=false;GC.shop=false;render()}
+var gfAct0=gAct;gAct=function(a,id){if(a=='roll'&&GC.src=='fav'&&!gfCan()){toast('Save at least one item in the parts you picked first.');return}return gfAct0(a,id)};
+var gfPage0=gacha;gacha=function(){var h=gfPage0(),f=GC.src=='fav',n=(S.f&&S.f.p||[]).filter(function(i){return P[i]}).length;
+  h=h.replace(/<button type="button" class="hr" data-a="f" data-k="o" data-id="gf[^"]*"[^>]*>[^<]*<\/button>/,'');
+  var src='<div class="ch" role="tablist" style="justify-content:center;margin:16px 0 4px"><button type="button" role="tab" aria-selected="'+!f+'" class="'+(f?'':'on')+'" data-a="gf_src" data-id="all">🎲 <span>All outfits</span></button><button type="button" role="tab" aria-selected="'+f+'" class="'+(f?'on':'')+'" data-a="gf_src" data-id="fav">♡ <span>From my saved items</span> ('+n+')</button></div>';
+  if(f){h=h.replace(/<div class="gch">[\s\S]*?<\/div>/,'');if(!gfCan())src+='<p class="mu" style="text-align:center;margin:6px 0 0">'+tx('Save at least one item in the parts you picked first.')+' <a href="#/discover"><u>'+tx('Find items')+'</u></a></p>'}
+  var parts='<p class="lb" style="text-align:center;margin:14px 0 6px">'+tx('Parts to shuffle (head to toe)')+'</p><div class="ch" role="group" style="justify-content:center;flex-wrap:wrap">'+GF_PARTS.map(function(p){var on=!!GC.parts[p[0]];return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="gf_part" data-id="'+p[0]+'">'+p[1]+' <span>'+tx(p[2])+'</span></button>'}).join('')+'</div>';
+  var k=h.indexOf('<div class="gch">');if(k<0)k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+src+h.slice(k);
+  k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+parts+h.slice(k);
+  var o=GC.res&&getO(GC.res.id),gt=h.indexOf('<div class="gact">');
+  if(o&&gt>=0){var rows='<div class="gfsw" style="margin:4px 0 14px"><p class="lb" style="margin:0 0 6px">'+tx('Change one piece')+'</p>'+o.it.map(function(i,n){var p=P[i];if(!p)return '';var pt=GF_PARTS.filter(function(x){return x[0]==gfPart(i)})[0]||['','•',''];return '<div class="rw" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+pt[1]+' '+esc(p.n)+'</span><button type="button" class="btn g s" data-a="gf_sw" data-id="'+n+'" aria-label="'+esc(tx('Shuffle this piece'))+'">🔁</button></div>'}).join('')+'</div>';h=h.slice(0,gt)+rows+h.slice(gt)}
+  return h};
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="gf_src"],[data-a="gf_part"],[data-a="gf_sw"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
+  if(a=='gf_src'){GC.src=id;GC.res=null;render()}else if(a=='gf_part'){GC.parts[id]=GC.parts[id]?0:1;render()}else gfSwap(+id)},true);
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'All outfits':'ชุดทั้งหมด','From my saved items':'จากของที่ฉันเซฟไว้','Save at least one item in the parts you picked first.':'ยังไม่มีของที่เซฟไว้ในส่วนที่เลือก ลองกด ♡ สินค้าก่อนนะ','Find items':'ไปหาของ','Parts to shuffle (head to toe)':'เลือกส่วนที่จะสุ่ม (หัวจรดเท้า)','Hat':'หมวก','Top / dress':'เสื้อ / เดรส','Outerwear':'เสื้อคลุม','Pants / skirt':'กางเกง / กระโปรง','Shoes':'รองเท้า','Bag':'กระเป๋า','Accessories':'เครื่องประดับ','Change one piece':'เปลี่ยนทีละชิ้น','Shuffle this piece':'สุ่มชิ้นนี้ใหม่','No other items for this part.':'ไม่มีชิ้นอื่นในส่วนนี้แล้ว'});
+</script>
 </body>
 </html>
