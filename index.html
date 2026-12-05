@@ -1405,17 +1405,20 @@ function sbArr(v,max){return Array.isArray(v)?v.filter(function(x){return typeof
 // ---------- buyer service fee ----------
 // The shop sets its own price and keeps all of it. The customer pays a STYLE PLAY service fee on top (site_settings orders.commission_pct, 5% by default),
 // rounded to whole baht per item. Buyer-facing prices already include the fee. The database (sp_order_place) adds the same fee, so the page cannot change what is paid.
-function bfPct(){var s=(window.SBC&&SBC.ord)||{},v=+s.commission_pct;return s.commission_pct!=null&&isFinite(v)&&v>=0&&v<=50?v:5}
-function bfFee(x){x=+x||0;return x>0?Math.round(Math.round(x*100)*bfPct()/10000):0}
-function bfAdd(x){x=+x||0;return x>0?x+bfFee(x):x}
-function bfSp(o){if(!o||typeof o!='object')return o;var r={};Object.keys(o).forEach(function(k){r[k]=bfAdd(o[k])});return r}
+// founding shops (stores.is_founding): no service fee for 3 months from the day ordering first opens (orders.opened_at). Same rule as private.store_fee_pct in the database.
+function bfEnd(){var o=(window.SBC&&SBC.ord)||{},t=Date.parse(o.opened_at||'');if(!isFinite(t))return null;var d=new Date(t);d.setUTCMonth(d.getUTCMonth()+3);return d}
+function bfWaived(sid){var s=sid&&window.BF_ST&&BF_ST[sid];if(!s||s.is_founding!==true)return false;var e=bfEnd();return !e||Date.now()<e.getTime()}
+function bfPct(sid){if(sid&&bfWaived(sid))return 0;var s=(window.SBC&&SBC.ord)||{},v=+s.commission_pct;return s.commission_pct!=null&&isFinite(v)&&v>=0&&v<=50?v:5}
+function bfFee(x,sid){x=+x||0;return x>0?Math.round(Math.round(x*100)*bfPct(sid)/10000):0}
+function bfAdd(x,sid){x=+x||0;return x>0?x+bfFee(x,sid):x}
+function bfSp(o,sid){if(!o||typeof o!='object')return o;var r={};Object.keys(o).forEach(function(k){r[k]=bfAdd(o[k],sid)});return r}
 // the shop's own price of one line (size / colour aware), used to show how much of a total is the service fee
-function bfHint(v){var x=+v;return '<p class="mu" style="margin:-6px 0 12px;font-size:13px">'+(x>0?esc(tx('Customers will see'))+' '+m$(bfAdd(x))+' — ':'')+esc(tx('incl. STYLE PLAY service fee, paid by the customer. You get your full price.'))+'</p>'}
+function bfHint(v){var x=+v,sid=window.SV&&SV.sid;if(sid&&bfWaived(sid)){var e=bfEnd();return '<p class="mu" style="margin:-6px 0 12px;font-size:13px">'+(x>0?esc(tx('Customers will see'))+' '+m$(x)+' — ':'')+esc(tx('Founding shop: no STYLE PLAY service fee'))+' '+(e?esc(tx('until'))+' '+e.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):esc(tx('for 3 months after ordering opens')))+'</p>'}return '<p class="mu" style="margin:-6px 0 12px;font-size:13px">'+(x>0?esc(tx('Customers will see'))+' '+m$(bfAdd(x))+' — ':'')+esc(tx('incl. STYLE PLAY service fee, paid by the customer. You get your full price.'))+'</p>'}
 function bfBase(p,size,color){if(!p)return 0;if(p.vars&&window.vrFind){var c=color!==undefined?color:(window.vrColorOf?vrColorOf(p.id):''),v=vrFind(p,c,size);if(v&&+v.price0>0)return +v.price0}var x=p.sp0&&size&&p.sp0[size];return x>0?+x:(+p.price0||0)}
 async function sbCat(){if(!AU.sb||SBC.busy)return;SBC.busy=true;
 try{var sb=AU.sb,r=await Promise.all([
 sb.from('products').select('id,legacy_id,store_id,name,description,category_slug,gender,price_amount,product_url,attributes').eq('status','published').limit(1000),
-sb.from('stores').select('id,slug,name,description,logo_path,website,status,is_demo,accepts_payment,shipping_fee,contact_line,contact_instagram,contact_phone').eq('status','active'),
+sb.from('stores').select('id,slug,name,description,logo_path,website,status,is_demo,accepts_payment,shipping_fee,contact_line,contact_instagram,contact_phone,is_founding').eq('status','active'),
 sb.from('product_styles').select('product_id,style_slug'),
 sb.from('styles').select('slug,name,description,hue,cover_path,sort').order('sort'),sb.from('categories').select('slug,name,sort').order('sort'),
 sb.from('product_images').select('product_id,storage_path,position').order('position'),
@@ -1423,15 +1426,15 @@ sb.from('outfits').select('id,legacy_id,name,description,gender,cover_path,featu
 for(var i=0;i<8;i++)if(r[i].error)throw r[i].error;
 var st={},sn={},cn={},ps={},im={},G={men:'Men',women:'Women',unisex:'Unisex'},docs=[],parts=[],map={};
 (r[7].data||[]).forEach(function(x){if(x.key=='orders'&&x.value&&typeof x.value=='object')SBC.ord=x.value});
-r[1].data.forEach(function(s){st[s.id]=s});r[3].data.forEach(function(s){sn[s.slug]=s.name});r[4].data.forEach(function(c){cn[c.slug]=c.name});
+r[1].data.forEach(function(s){st[s.id]=s});window.BF_ST=st;r[3].data.forEach(function(s){sn[s.slug]=s.name});r[4].data.forEach(function(c){cn[c.slug]=c.name});
 r[2].data.forEach(function(x){if(sn[x.style_slug])(ps[x.product_id]=ps[x.product_id]||[]).push(sn[x.style_slug])});
 r[5].data.forEach(function(x){var u=svImgUrl('product-images',x.storage_path);if(u)(im[x.product_id]=im[x.product_id]||[]).push(u)});
 Object.keys(st).forEach(function(k){parts.push({id:'sb:'+k,name:sbTxt(st[k].name,80),store:sbTxt(st[k].name,80),status:'Active',website:sbTxt(st[k].website,500),logo:''})});
 r[0].data.forEach(function(d){var s=st[d.store_id],cat=cn[d.category_slug],sty=ps[d.id];if(!s||!cat||!sty||!sty.length)return;   // needs an active store, a known category and at least one known style
 var id=typeof d.legacy_id=='string'&&/^[\w\-:.]{1,80}$/.test(d.legacy_id)?d.legacy_id:d.id,a=d.attributes&&typeof d.attributes=='object'?d.attributes:{};
 map[id]=d.id;
-docs.push({id:id,name:sbTxt(d.name,120),styles:sty,category:cat,subcategory:esc(sbTxt(a.subcategory,60)),gender:G[d.gender]||'Unisex',price:bfAdd(d.price_amount),price0:+d.price_amount||0,originalPrice:bfAdd(a.original_price),
-brand:sbTxt(a.brand,80),productUrl:sbTxt(d.product_url,600),description:sbTxt(d.description,2000),color:sbTxt(a.color,40),sizes:sbArr(a.sizes,12),sp:window.szSan?bfSp(szSan(a.size_prices)):null,sp0:window.szSan?szSan(a.size_prices):null,sc:window.szChartSan?szChartSan(a.size_chart):null,tags:sbArr(a.tags,40),unlisted:a.unlisted===true,cutout:typeof a.cutout=='string'&&/^[\w\-./]+$/.test(a.cutout)&&a.cutout.indexOf('..')<0?SB_URL+'/storage/v1/object/public/product-images/'+a.cutout:'',
+docs.push({id:id,name:sbTxt(d.name,120),styles:sty,category:cat,subcategory:esc(sbTxt(a.subcategory,60)),gender:G[d.gender]||'Unisex',price:bfAdd(d.price_amount,d.store_id),price0:+d.price_amount||0,originalPrice:bfAdd(a.original_price,d.store_id),
+brand:sbTxt(a.brand,80),productUrl:sbTxt(d.product_url,600),description:sbTxt(d.description,2000),color:sbTxt(a.color,40),sizes:sbArr(a.sizes,12),sp:window.szSan?bfSp(szSan(a.size_prices),d.store_id):null,sp0:window.szSan?szSan(a.size_prices):null,sc:window.szChartSan?szChartSan(a.size_chart):null,tags:sbArr(a.tags,40),unlisted:a.unlisted===true,cutout:typeof a.cutout=='string'&&/^[\w\-./]+$/.test(a.cutout)&&a.cutout.indexOf('..')<0?SB_URL+'/storage/v1/object/public/product-images/'+a.cutout:'',
 images:im[d.id]||[],image:(im[d.id]||[])[0]||'',published:true,available:true,partner:'sb:'+d.store_id,demo:!!s.is_demo})});
 SBC.map=map;SBC.n=docs.length;SBC.ready=true;SBC.stores=st;SBC.rv={};(r[9]&&r[9].data||[]).forEach(function(x){var e=SBC.rv[x.product_id]=SBC.rv[x.product_id]||{n:0,sum:0};e.n++;e.sum+=+x.rating});SBC.stock={};(r[8].data||[]).forEach(function(x){if(x&&typeof x.size=='string'&&x.qty>=0)(SBC.stock[x.product_id]=SBC.stock[x.product_id]||{})[x.size]=+x.qty});SBC.ord={};SBC.legal={};r[7].data.forEach(function(x){if(x.key=='orders'&&x.value&&typeof x.value=='object')SBC.ord=x.value;if(x.key=='legal'&&x.value&&typeof x.value=='object')SBC.legal=x.value});
 // styles, categories, outfits and settings from Supabase are the full list: built-in ones that are missing there are switched off
@@ -3235,7 +3238,7 @@ var r=await Promise.all([sb.from('product_variants').select('product_id,color,co
 VR_CK={};(r[1].data||[]).forEach(function(c){if(c.kind){var k=c.kind=='shoes'?'shoe':c.kind;VR_CK[String(c.slug).toLowerCase()]=k;VR_CK[String(c.name).toLowerCase()]=k}});
 if(r[0].error)return;var by={};(r[0].data||[]).forEach(function(v){if(v&&rev[v.product_id]&&typeof v.color=='string'&&typeof v.size=='string')(by[v.product_id]=by[v.product_id]||[]).push({color:v.color,color_hex:vrHex(v.color_hex)||vrPalHex(v.color)||'#cccccc',size:v.size,sku:v.sku||'',price:v.price==null?null:+v.price,qty:v.qty==null?null:+v.qty,active:v.active!==false,position:+v.position||0})});
 var pids=Object.keys(by),ic={};if(pids.length){var im=await sb.from('product_images').select('product_id,storage_path,color').in('product_id',pids);(im.data||[]).forEach(function(x){if(x.color&&/^[\w\-./]+$/.test(x.storage_path||''))(ic[x.product_id]=ic[x.product_id]||{})[SB_URL+'/storage/v1/object/public/product-images/'+x.storage_path]=x.color})}
-var ch=false;CAT.products.forEach(function(d){var u=SBC.map[d.id],vs=u&&by[u];if(!vs&&!d.vars)return;ch=true;if(!vs){d.vars=null;d.ic=null;return}vs.sort(function(a,b){return a.position-b.position});vs.forEach(function(v){if(v.price0===undefined){v.price0=v.price==null?null:+v.price;v.price=v.price==null?null:bfAdd(v.price)}});d.vars=vs;d.ic=ic[u]||null;
+var ch=false;CAT.products.forEach(function(d){var u=SBC.map[d.id],vs=u&&by[u];if(!vs&&!d.vars)return;ch=true;if(!vs){d.vars=null;d.ic=null;return}vs.sort(function(a,b){return a.position-b.position});vs.forEach(function(v){if(v.price0===undefined){v.price0=v.price==null?null:+v.price;v.price=v.price==null?null:bfAdd(v.price,String(d.partner||'').slice(3))}});d.vars=vs;d.ic=ic[u]||null;
 var sz=[];vs.forEach(function(v){if(v.size&&sz.indexOf(v.size)<0)sz.push(v.size)});d.sizes=sz;var cs=[];vs.forEach(function(v){if(cs.indexOf(v.color)<0)cs.push(v.color)});d.color=cs.map(function(c){return tx(c)}).join(', ').slice(0,80)});
 if(ch||Object.keys(VR_CK).length)applyCat()}
 // category kind from the database first (admins can add categories), then the built-in names
@@ -3407,7 +3410,7 @@ Object.assign(TX,{'Item prices include the STYLE PLAY service fee':'ราคา
 'Every transfer on STYLE PLAY with its slip. Customers pay shops directly; shops pass on the service fees customers paid to STYLE PLAY.':'รายการโอนเงินทั้งหมดบน STYLE PLAY พร้อมสลิป ลูกค้าโอนตรงให้ร้าน และร้านส่งต่อค่าบริการที่ลูกค้าจ่ายให้ STYLE PLAY',
 'Payments from customers, service fees you passed on to STYLE PLAY and refunds, each with its slip.':'เงินที่ลูกค้าโอนให้ร้าน ค่าบริการที่ร้านส่งต่อให้ STYLE PLAY และการคืนเงิน พร้อมสลิปทุกรายการ',
 'Listing is free and STYLE PLAY takes no commission from your prices. Customers pay a STYLE PLAY service fee (5% by default) on top of your price; it arrives in your account with the order and you pass it on to STYLE PLAY by monthly statement for completed orders. Overdue statements pause your shop until paid.':'ลงขายฟรี STYLE PLAY ไม่หักค่าคอมจากราคาของร้าน ลูกค้าจ่ายค่าบริการ STYLE PLAY (ปกติ 5%) เพิ่มจากราคาร้าน เงินส่วนนี้เข้าบัญชีร้านพร้อมยอดสั่งซื้อ แล้วร้านส่งต่อให้ STYLE PLAY ตามใบแจ้งยอดรายเดือนสำหรับคำสั่งซื้อที่สำเร็จ หากค้างเกินกำหนด ร้านจะถูกพักจนกว่าจะชำระ',
-'Customers will see':'ลูกค้าจะเห็นราคา','incl. STYLE PLAY service fee, paid by the customer. You get your full price.':'รวมค่าบริการ STYLE PLAY ที่ลูกค้าจ่าย ร้านได้เต็มราคาที่ตั้ง'});
+'Customers will see':'ลูกค้าจะเห็นราคา','Founding shop: no STYLE PLAY service fee':'ร้านรุ่นแรก: ไม่มีค่าบริการ STYLE PLAY','until':'ถึง','for 3 months after ordering opens':'นาน 3 เดือนนับจากวันที่เปิดรับออร์เดอร์','incl. STYLE PLAY service fee, paid by the customer. You get your full price.':'รวมค่าบริการ STYLE PLAY ที่ลูกค้าจ่าย ร้านได้เต็มราคาที่ตั้ง'});
 TR.push([/^(\d+) service fee slips waiting for you to confirm\.$/,'มีสลิปค่าบริการ $1 รายการรอคุณยืนยัน']);
 
 
