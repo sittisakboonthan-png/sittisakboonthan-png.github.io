@@ -3743,18 +3743,54 @@ var css=document.createElement('style');css.textContent=
 '.nmore[open]>div a{padding:9px 12px;border-radius:10px;white-space:nowrap}.nmore[open]>div a:hover{background:#f1f2f6}@media(max-width:899px){.nmore[open]>div{position:static;box-shadow:none;border:0;padding:0 0 0 8px}}';
 document.head.appendChild(css);
 var AIL='AI illustration';
+/* ---- LOOK GALLERY (2026-12-13): one look = several photos. Swipe left on a look in the full-screen feed to see its flat-lay board
+   (the pieces laid out one by one) with a soft handwritten title. Boards live in /assets/boards/<look id>.jpg and are listed in LOOKX. ---- */
+var LOOKX={
+p2:{b:['/assets/boards/p2.jpg'],tag:'Weekend in Seoul',note:'ไหมพรมนุ่มๆ กับกางเกงขากว้าง',pal:['#1f2a44','#efe6d2','#c9b593','#1a1a1a']},
+p5:{b:['/assets/boards/p5.jpg'],tag:'Easy everyday',note:'ยีนส์ตัวโปรดกับเสื้อยืดขาว',pal:['#ffffff','#8fb0cf','#efe6d2','#f4f1ea']},
+/* p4 board waits for a logo-free sneaker version */
+_p4:{b:['/assets/boards/p4.jpg'],tag:'Street mood',note:'ฮู้ดเทากับกางเกงวอร์มดำ ใส่ง่ายทุกวัน',pal:['#b9b9b9','#151515','#8a8a8a','#3a3a3a']}
+};
+window.LOOKX=LOOKX;
+function LX(o){var x=o&&LOOKX[o.id];return x&&x.b&&x.b.length?x.b:null}
+(function(){if(document.getElementById('lgf'))return;var l=document.createElement('link');l.id='lgf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Mali:wght@500&display=swap';document.head.appendChild(l)})();
+var lgcss=document.createElement('style');lgcss.textContent=
+'.sfgl{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.sfgl::-webkit-scrollbar{display:none}'+
+'.sfgp{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}.sfgp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(min-width:700px){.sfgp>img{object-fit:contain}}'+
+'.sfbd{display:flex;justify-content:center;align-items:flex-start;padding:calc(70px + env(safe-area-inset-top,0px)) 74px 0 14px;background:radial-gradient(120% 80% at 50% 0%,#2a2630,#0f1014)}@media(min-width:700px){.sfbd{padding-right:14px}}'+
+'.lgp{width:100%;max-width:440px;max-height:calc(100% - 260px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#f3ede3;color:#2b2622;border-radius:18px;padding:12px 12px 10px;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}'+
+'.lgp .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8b7f72;display:flex;justify-content:space-between}'+
+'.lgp h3{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1;margin:4px 0 0;color:#2b2622}'+
+'.lgp .nt{font-family:Mali,Caveat,cursive;font-size:13px;color:#7a6a5c;margin:2px 0 6px}'+
+'.lgp .im{position:relative;flex:1 1 auto;min-height:0;border-radius:12px;overflow:hidden;background:#ece4d6}.lgp .im img{width:100%;height:100%;object-fit:contain;display:block}'+
+'.lgp .ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}.lgp .pal{display:flex;gap:6px}.lgp .pal i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block}'+
+'.lgp .ft span{font-family:Caveat,cursive;font-size:19px;color:#8b7f72}'+
+'.lgp .hrt{position:absolute;font-family:Caveat,cursive;color:#b06a6a;font-size:22px;transform:rotate(-12deg);right:10px;top:6px;opacity:.85}'+
+'.sfdots{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}.sfdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .25s}.sfdots i.on{background:#fff;width:18px;border-radius:6px}'+
+'.sfnext{position:absolute;left:16px;bottom:calc(205px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;background:rgba(243,237,227,.92);color:#2b2622;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}'+
+'.sfnext.bk svg{transform:rotate(180deg)}.sfnext.nudge{animation:sfnud 1.4s ease-in-out 3}@keyframes sfnud{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.sfnext.nudge{animation:none}}'+
+'.sfmany{position:absolute;left:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#fff;background:rgba(22,21,26,.45);padding:4px 8px 4px 6px;border-radius:999px;pointer-events:none}.sfmany svg{width:14px;height:14px}';
+document.head.appendChild(lgcss);
+function board(o,src,i){var x=LOOKX[o.id]||{},pal=(x.pal||[]).map(function(c){return '<i style="background:'+c+'"></i>'}).join('');
+return '<div class="sfgp sfbd"><div class="lgp"><div class="k"><span>Style Play</span><span>'+esc(x.tag||tx('Outfit board'))+'</span></div><h3>'+esc(o.n)+'</h3><p class="nt">'+esc(x.note||'')+'</p><div class="im"><img src="'+esc(src)+'" alt="'+esc(tx('Pieces in this look'))+'" loading="lazy"><span class="hrt">love it</span></div><div class="ft"><div class="pal">'+pal+'</div><span>'+o.it.length+' '+tx('pieces')+' · '+m$(tot(o.it))+'</span></div></div></div>'}
+function gal(o,i){var b=LX(o),n=1+b.length,dots='';for(var k=0;k<n;k++)dots+='<i'+(k?'':' class="on"')+'></i>';
+return '<div class="sfgl" data-gl="'+esc(o.id)+'"><div class="sfgp"><img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" '+(i>1?'loading="lazy"':'')+'></div>'+b.map(function(src){return board(o,src,i)}).join('')+'</div><div class="sfdots">'+dots+'</div><button type="button" class="sfnext nudge" data-sf="gnext" data-id="'+esc(o.id)+'">'+tx('See the pieces')+svg('<path d="m9 5 7 7-7 7"/>')+'</button>'}
+document.addEventListener('scroll',function(e){var g=e.target;if(!g||!g.classList||!g.classList.contains('sfgl'))return;var sl=g.closest('.sfsl'),i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth)),n=g.children.length;
+sl.querySelectorAll('.sfdots i').forEach(function(d,k){d.classList.toggle('on',k==i)});var b=sl.querySelector('.sfnext');if(b){b.classList.remove('nudge');b.classList.toggle('bk',i>=n-1);b.firstChild.textContent=tx(i>=n-1?'See it worn':'See the pieces')}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sf="gnext"]');if(!b)return;e.stopPropagation();var g=b.closest('.sfsl').querySelector('.sfgl');if(!g)return;var i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth)),n=g.children.length;g.scrollTo({left:(i>=n-1?0:i+1)*g.clientWidth,behavior:'smooth'})},true);
+
 function sty(o){return o.style||(window.ostyles?(ostyles(o.it)[0]||''):'')}
 function look1(o){return (o&&o.cover&&o.it&&o.it.every(function(i){return P[i]}))}
 function order(){var L=OUT.filter(look1),g={},keys=[];L.forEach(function(o){var k=sty(o);if(!g[k]){g[k]=[];keys.push(k)}g[k].push(o)});var out=[],more=true;while(more){more=false;keys.forEach(function(k){if(g[k].length){out.push(g[k].shift());more=true}})}return out}
 window.sfOrder=order;
-function card(o){return '<div class="sfc"><div class="sfi">'+hr('o',o.id)+'<a href="#/swipe/'+esc(o.id)+'" aria-label="'+esc(o.n)+'"><img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" loading="lazy" onerror="this.closest(\'.sfc\').remove()"><span class="sfai">'+tx(AIL)+'</span></a></div><a href="#/swipe/'+esc(o.id)+'"><div class="sfn"><b>'+esc(o.n)+'</b><span class="mu" style="font-size:12px">'+esc(tx(sty(o)))+'</span></div><div class="sfm"><span>'+o.it.length+' '+tx('pieces')+'</span><b>'+m$(tot(o.it))+'</b></div></a></div>'}
+function card(o){return '<div class="sfc"><div class="sfi">'+hr('o',o.id)+'<a href="#/swipe/'+esc(o.id)+'" aria-label="'+esc(o.n)+'"><img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" loading="lazy" onerror="this.closest(\'.sfc\').remove()">'+(LX(o)?'<span class="sfmany">'+svg('<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>')+(1+LX(o).length)+' '+tx('photos')+'</span>':'')+'<span class="sfai">'+tx(AIL)+'</span></a></div><a href="#/swipe/'+esc(o.id)+'"><div class="sfn"><b>'+esc(o.n)+'</b><span class="mu" style="font-size:12px">'+esc(tx(sty(o)))+'</span></div><div class="sfm"><span>'+o.it.length+' '+tx('pieces')+'</span><b>'+m$(tot(o.it))+'</b></div></a></div>'}
 window.sfFeed=function(){var L=order();if(!L.length)return '';return '<div class="sfh"><h2>'+tx('Style feed')+'</h2><p>'+tx('Find a look you love, tap ♡ to keep it, then make it your own.')+'</p></div><div class="sfg">'+L.map(card).join('')+'</div>'};
 function votes(){try{return JSON.parse(localStorage.getItem('sf_v')||'{}')}catch(e){return {}}}
 function setVote(id,v){var x=votes();if(x[id]==v)delete x[id];else x[id]=v;try{localStorage.setItem('sf_v',JSON.stringify(x))}catch(e){}return x[id]}
 var IC={sh:'<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-1 2-3 2-4 2S9 5 8 3Z"/>',mx:'<path d="M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7zM4 13h7v7H4z"/>',up:'<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>'};
 function svg(p){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+p+'</svg>'}
 function slide(o,i,n,bob){var v=votes()[o.id]||'';
-return '<section class="sfsl" data-sfi="'+esc(o.id)+'"><img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" '+(i>1?'loading="lazy"':'')+'><div class="sfsh"></div>'+
+return '<section class="sfsl'+(LX(o)?' sfhas':'')+'" data-sfi="'+esc(o.id)+'">'+(LX(o)?gal(o,i):'<img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" '+(i>1?'loading="lazy"':'')+'>')+'<div class="sfsh"></div>'+
 '<div class="sfr">'+'<div>'+hr('o',o.id)+tx('Save')+'</div>'+
 '<button type="button" data-sf="sheet" data-id="'+esc(o.id)+'"><span class="ic">'+svg(IC.sh)+'</span>'+tx('Pieces')+'</button>'+
 '<button type="button" data-a="cust" data-id="'+esc(o.id)+'"><span class="ic">'+svg(IC.mx)+'</span>'+tx('Remix')+'</button>'+
@@ -3786,7 +3822,7 @@ sec(tx('My outfits'),S.o.length?'<div class="g">'+S.o.map(function(o){return oc(
 sec(tx('Saved looks'),looks.length?'<div class="g">'+looks.map(function(o){return oc(o)}).join('')+'</div>':'',tx('Nothing saved yet. Tap ♡ on any card.'))+
 sec(tx('Saved pieces'),prods.length?'<div class="g gp">'+prods.map(function(i){return pc(P[i])}).join('')+'</div>':'',tx('Nothing saved yet. Tap ♡ on any card.'))+
 (f.s.length?sec(tx('Saved styles'),'<div class="g sg">'+f.s.map(sc).join('')+'</div>',''):'')+'</div>'};
-if(window.TX)Object.assign(TX,{'AI illustration':'ภาพประกอบ AI','Style feed':'ฟีดสไตล์','Find a look you love, tap ♡ to keep it, then make it your own.':'เจอลุคที่ชอบ กด ♡ เก็บไว้ แล้วเอาไปจัดเป็นสไตล์ของคุณ','pieces':'ชิ้น','Save':'เก็บ','Pieces':'ดูชิ้น','Remix':'จัดลุคนี้ต่อ','Share':'แชร์','Whole look':'รวมทั้งลุค','buy piece by piece':'ซื้อทีละชิ้นได้','Love this look':'ชอบลุคนี้','Not my style':'ไม่ใช่แนวฉัน','Swipe up for the next look':'ปัดขึ้นเพื่อดูลุคถัดไป','You have seen every look':'คุณดูครบทุกลุคแล้ว','New looks are added every week. Want to try making your own?':'ลุคใหม่จะมาเพิ่มทุกสัปดาห์ ระหว่างนี้ลองจัดลุคของคุณเองดูไหม','Make my own look':'จัดลุคของฉันเอง','Watch again':'ดูอีกครั้ง','Back to explore':'กลับไปสำรวจลุค','Back to feed':'กลับไปฟีด','View / buy':'ดู / ซื้อ','Pieces in this look':'ชิ้นในลุคนี้','Total':'รวม','Close':'ปิด','Thanks for sharing your style':'ขอบคุณที่บอกสไตล์ของคุณ','My closet':'ตู้ของฉัน','Saved looks':'ลุคที่เก็บไว้','Saved pieces':'ชิ้นที่เก็บไว้','Saved styles':'สไตล์ที่เก็บไว้','My outfits':'ชุดของฉัน','More':'เพิ่มเติม','Create outfit':'สร้างชุด'});
+if(window.TX)Object.assign(TX,{'photos':'ภาพ','See the pieces':'ดูแยกชิ้น','See it worn':'ดูตอนใส่','Outfit board':'บอร์ดชุด','AI illustration':'ภาพประกอบ AI','Style feed':'ฟีดสไตล์','Find a look you love, tap ♡ to keep it, then make it your own.':'เจอลุคที่ชอบ กด ♡ เก็บไว้ แล้วเอาไปจัดเป็นสไตล์ของคุณ','pieces':'ชิ้น','Save':'เก็บ','Pieces':'ดูชิ้น','Remix':'จัดลุคนี้ต่อ','Share':'แชร์','Whole look':'รวมทั้งลุค','buy piece by piece':'ซื้อทีละชิ้นได้','Love this look':'ชอบลุคนี้','Not my style':'ไม่ใช่แนวฉัน','Swipe up for the next look':'ปัดขึ้นเพื่อดูลุคถัดไป','You have seen every look':'คุณดูครบทุกลุคแล้ว','New looks are added every week. Want to try making your own?':'ลุคใหม่จะมาเพิ่มทุกสัปดาห์ ระหว่างนี้ลองจัดลุคของคุณเองดูไหม','Make my own look':'จัดลุคของฉันเอง','Watch again':'ดูอีกครั้ง','Back to explore':'กลับไปสำรวจลุค','Back to feed':'กลับไปฟีด','View / buy':'ดู / ซื้อ','Pieces in this look':'ชิ้นในลุคนี้','Total':'รวม','Close':'ปิด','Thanks for sharing your style':'ขอบคุณที่บอกสไตล์ของคุณ','My closet':'ตู้ของฉัน','Saved looks':'ลุคที่เก็บไว้','Saved pieces':'ชิ้นที่เก็บไว้','Saved styles':'สไตล์ที่เก็บไว้','My outfits':'ชุดของฉัน','More':'เพิ่มเติม','Create outfit':'สร้างชุด'});
 })();
 </script>
 
