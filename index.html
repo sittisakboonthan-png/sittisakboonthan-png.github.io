@@ -369,7 +369,7 @@ function chips(list,cur,act){return '<div class="ch">'+list.map(function(x){retu
 // ---------- pages ----------
 function rcard(o){return '<div class="rc"><div style="position:relative">'+(o.cover?co(o.it):(lkCollage(o.it,'l:'+o.id)||co(o.it)))+(o.cover?'<img class="cvimg" src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" draggable="false" onerror="this.remove()" style="position:absolute;inset:0;height:100%;border-radius:0">':'')+'</div></div>'}
 function home(){var rs=OUT.filter(function(o){return o.cover}).concat(OUT.filter(function(o){return !o.cover})).slice(0,8),ring=[0,1,2].map(function(){return rs.map(rcard).join('')}).join('');
-return '<section class="hero"><div class="w hh">'+(window.slHome?slHome():'')+'<p class="pl">Find your fashion style</p><h1>Discover your style.<br>Play with fashion.</h1><p class="sb">Pick a style you love, build outfits piece by piece, and mix Korean, Y2K, streetwear and more into a look that is yours.</p><div class="cta"><a class="btn" href="#/discover">Explore Styles</a><a class="btn g" href="#/builder">Start Creating</a><a class="btn g" href="#/gacha">🎲 Random Outfit</a></div>'+(window.uxShopLink?uxShopLink():'')+(window.SL&&SL.mem?'':'<p style="margin:14px 0 0"><a class="btn g s" href="#/sell">'+(LG()=='th'?'🏪 มีร้านแฟชั่น? มาขายกับ STYLE PLAY':'🏪 Own a fashion shop? Sell on STYLE PLAY')+'</a></p>')+'<div class="soon" style="justify-content:center;margin-top:22px">'+SK().map(function(k){return '<a href="#/style/'+k+'"><span>'+k+'</span></a>'}).join('')+'</div></div>'+((window.sfFeed&&sfFeed())||('<div class="rw3" id="ring">'+ring+'</div><p class="mu" style="padding:4px 0 22px">← Drag the looks to spin →</p>'))+'</section>'
+return '<section class="hero"><div class="w hh">'+(window.slHome?slHome():'')+'<p class="pl">Find your fashion style</p><h1>Discover your style.<br>Play with fashion.</h1><p class="sb">Pick a style you love, build outfits piece by piece, and mix Korean, Y2K, streetwear and more into a look that is yours.</p><div class="cta"><a class="btn" href="#/discover">Explore Styles</a><a class="btn g" href="#/builder">Start Creating</a><a class="btn g" href="#/gacha">Random Outfit</a></div>'+(window.uxShopLink?uxShopLink():'')+(window.SL&&SL.mem?'':'<p style="margin:14px 0 0"><a class="btn g s" href="#/sell">'+(LG()=='th'?'มีร้านแฟชั่น? มาขายกับ STYLE PLAY':'Own a fashion shop? Sell on STYLE PLAY')+'</a></p>')+'<div class="soon" style="justify-content:center;margin-top:22px">'+SK().map(function(k){return '<a href="#/style/'+k+'"><span>'+k+'</span></a>'}).join('')+'</div></div>'+((window.sfFeed&&sfFeed())||('<div class="rw3" id="ring">'+ring+'</div><p class="mu" style="padding:4px 0 22px">← Drag the looks to spin →</p>'))+'</section>'
 +'<section class="sec w"><div class="sh"><h2>Popular styles</h2><a class="btn g s" href="#/discover">All styles</a></div><div class="g sg">'+SK().map(sc).join('')+'</div></section>'
 +'<section class="sec w"><div class="sh"><h2>Featured outfits</h2><a class="btn g s" href="#/discover">More looks</a></div><div class="g">'+(window.uxBuyFirst?uxBuyFirst:function(x){return x})(OUT.filter(function(o){return o.featured}).concat(OUT.filter(function(o){return !o.featured}))).slice(0,4).map(function(o){return oc(o)}).join('')+'</div></section>'+shHomeShops()
 +'<section class="sec w"><h2 class="sh">How STYLE PLAY works</h2><div class="steps"><div><b>1</b><h3>Discover</h3><p>Explore styles and complete looks from Korean to Y2K.</p></div><div><b>2</b><h3>Mix and match</h3><p>Add, remove or swap any piece. Pair a Y2K top with streetwear shoes.</p></div><div><b>3</b><h3>Save and shop</h3><p>Save your outfit, then buy from real shops right here, or visit their store.</p></div></div></section>'
@@ -1200,11 +1200,11 @@ function gpool(){var st=GC.st;return OUT.filter(function(o){return o.it&&o.it.le
 function gmake(){var a=gpool();return a.length?{o:a[Math.floor(Math.random()*a.length)],pool:a}:null}
 function gvis(o,big){return o.cover?'<img class="cvimg" src="'+esc(sbImg(o.cover))+'" alt="" draggable="false">':(big?co(o.it,6):co(o.it))}
 function gacha(){var r=GC.res,o=r&&getO(r.id),sty=['All Styles'].concat(SK());
-var h='<div class="w pg gpg"><div class="gtag">YOUR STYLE, YOUR IDENTITY.</div><div class="sh"><h1 class="h2">🎲 Every Look Is Special.</h1></div><p class="mu">'+tx('Discover a new look. Express yourself.')+'</p>';
+var h='<div class="w pg gpg"><div class="gtag">YOUR STYLE, YOUR IDENTITY.</div><div class="sh"><h1 class="h2">Every Look Is Special.</h1></div><p class="mu">'+tx('Discover a new look. Express yourself.')+'</p>';
 h+='<div class="gch">'+sty.map(function(s){return '<button type="button" class="'+(GC.st==s?'on':'')+'" data-a="g_st" data-id="'+esc(s)+'">'+tx(s)+'</button>'}).join('')+'</div>';
-h+='<div style="text-align:center;margin:20px 0 26px"><button type="button" class="btn gbtn" data-a="g_roll">🎲 '+tx('Start Gacha')+'</button></div>';
+h+='<div style="text-align:center;margin:20px 0 26px"><button type="button" class="btn gbtn" data-a="g_roll">'+tx('Start Gacha')+'</button></div>';
 if(o){var t=tot(o.it);h+='<section id="gres" class="gres"><div class="gbd2"><div class="gbig">'+gvis(o,1)+'</div><div class="ginf"><div class="ghr"><h2>'+esc(o.n)+'</h2>'+hr('o',o.id)+'</div><p class="mu">'+esc(ocombo(o))+'</p><p class="gds">'+(o.description?esc(o.description):esc(brk(o.it)))+'</p><div class="gtot"><span>'+tx('Total')+' · '+o.it.length+' '+tx('items')+'</span><b>'+m$(t)+'</b></div>';
-h+='<div class="gact"><button type="button" class="btn g" data-a="g_roll">🔁 '+tx('Gacha Again')+'</button><button type="button" class="btn g" data-a="g_look">'+tx('View Look')+'</button><button type="button" class="btn" data-a="g_save"'+(GC.saved?' disabled':'')+'>'+(GC.saved?'✓ '+tx('Saved'):'💾 '+tx('Save Outfit'))+'</button><button type="button" class="btn g" data-a="g_shop">🛍 '+tx('Shop This Look')+'</button></div>';
+h+='<div class="gact"><button type="button" class="btn g" data-a="g_roll">'+tx('Gacha Again')+'</button><button type="button" class="btn g" data-a="g_look">'+tx('View Look')+'</button><button type="button" class="btn" data-a="g_save"'+(GC.saved?' disabled':'')+'>'+(GC.saved?'✓ '+tx('Saved'):''+tx('Save Outfit'))+'</button><button type="button" class="btn g" data-a="g_shop">'+tx('Shop This Look')+'</button></div>';
 if(GC.shop)h+='<div id="gshop" class="gshop">'+o.it.map(function(i){var p=P[i],u=p.productUrl||p.storeUrl;return '<div class="rw"><span>'+esc(p.n)+' · '+m$(p.price)+(p.store?' · '+esc(p.store):'')+'</span>'+(u?'<a class="btn g s" href="'+esc(u)+'" target="_blank" rel="noopener"'+(p.productUrl?' data-tc="'+esc(p.id)+'" data-src="gacha"':'')+'>'+tx('Visit store')+'</a>':'<a class="btn g s" href="#/product/'+p.id+'">'+tx('View product')+'</a>')+'</div>'}).join('')+'</div>';
 h+='</div></div></section>'}
 return h+'</div>'}
@@ -1276,7 +1276,7 @@ var map={'':home,sell:pgSell,gacha:gacha,discover:discover,style:function(){retu
 S.d.it=okIds(S.d.it);S.o.forEach(function(o){o.it=okIds(o.it)});if(r=='partner'&&ME===null&&!window.PCH&&window.claude){window.PCH=true;pcIdentity()}
 if(r=='admin'&&ADM===null&&!window.CHK&&window.claude){window.CHK=true;recheck().then(function(){window.CHK=false})}
 var was=document.body.classList.contains('adm'),isA=r=='admin';document.body.classList.toggle('adm',isA);document.body.classList.toggle('au-on',['login','signup','forgot','reset'].indexOf(r)>-1);if(isA&&!was){document.body.classList.add('adm-in');setTimeout(function(){document.body.classList.remove('adm-in')},1400)}
-$('#app').innerHTML=(map[r]||home)();var NV=shNav(),NC=NV.filter(function(l){return l[0]=='#/cart'}),NM=[['#/gacha','🎲 Gacha'],['#/profile','Profile']].concat(NV.filter(function(l){return l[0]!='#/cart'}));
+$('#app').innerHTML=(map[r]||home)();var NV=shNav(),NC=NV.filter(function(l){return l[0]=='#/cart'}),NM=[['#/gacha','Gacha'],['#/profile','Profile']].concat(NV.filter(function(l){return l[0]!='#/cart'}));
 $('#nl').innerHTML=[['#/','Home'],['#/discover','Discover'],['#/builder','Builder'],['#/closet','My closet']].concat(NC).map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'<details class="nmore"><summary aria-label="'+tx('More')+'">⋯ '+tx('More')+'</summary><div>'+NM.map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'</div></details>';
 document.querySelectorAll('.nl a').forEach(function(l){l.classList.toggle('on',l.getAttribute('href').slice(2)==(r=='add'?'builder':r))});
 var R=$('#ring');if(R){RR=innerWidth<700?380:540;R.style.perspective=RR+'px'}var bd=$('#mb'),sc=bd?bd.scrollTop:0;$('#md').innerHTML=CF?cfModal():(S.am?am():(S.q&&P[S.q]?qm(S.q):''));document.body.style.overflow=(S.am||S.q||CF)?'hidden':'';bd=$('#mb');if(bd)bd.scrollTop=S.rs?0:sc;S.rs=0;i18n(r);if(r=='diag')setTimeout(diagRun,500)}
@@ -2231,7 +2231,7 @@ var by={};d.os.forEach(function(o){(by[o.store_id]=by[o.store_id]||[]).push(o)})
 h+='<div class="cd" style="padding:14px 16px;margin-top:12px"><h3 style="margin:0 0 6px">Service fees by shop</h3>'+(Object.keys(by).length?Object.keys(by).map(function(sid){var a=shAgg(by[sid]),open=d.inv.filter(function(i){return i.store_id==sid&&i.status=='open'});
 return '<div style="padding:10px 0;border-top:1px solid var(--ln)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(shStoreNm(sid))+'</b><span class="mu">'+a.n+' '+tx('orders')+' · '+tx('sales')+' '+m$(a.sales)+'</span></div><p style="margin:4px 0">'+tx('Not billed yet')+' <b>'+m$(a.due)+'</b> · '+tx('Billed, unpaid')+' <b>'+m$(a.inv)+'</b> · '+tx('Received')+' <b>'+m$(a.paid)+'</b></p>'
 +(a.due>0?'<button class="btn s" data-a="sh_adbill" data-id="'+esc(sid)+'">'+(SH.confirm=='bill.'+sid?'Tap again to send the invoice':'Bill now ('+m$(a.due)+')')+'</button>':'')
-+open.map(function(i){var late=i.due_date<new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});return '<div class="it" style="padding:6px 0"><div class="i" style="flex:1">'+esc(i.code)+' · '+m$(i.amount)+'<br><span class="mu"'+(late?' style="color:#b4235a"':'')+'>'+tx(late?'Overdue since':'Due')+' '+esc(i.due_date)+'</span>'+(i.slip_path?'<br><span style="font-size:13px">📎 '+tx('Shop sent a slip · see Money')+'</span>':'')+'</div><input class="in" id="sh-ref-'+esc(i.id)+'" placeholder="'+esc(tx('Transfer ref (optional)'))+'" style="max-width:170px"><button class="btn s" data-a="sh_adpaid" data-id="'+esc(i.id)+'">Mark paid</button></div>'}).join('')+'</div>'}).join(''):'<p class="mu">No orders yet.</p>')+'</div>';
++open.map(function(i){var late=i.due_date<new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});return '<div class="it" style="padding:6px 0"><div class="i" style="flex:1">'+esc(i.code)+' · '+m$(i.amount)+'<br><span class="mu"'+(late?' style="color:#b4235a"':'')+'>'+tx(late?'Overdue since':'Due')+' '+esc(i.due_date)+'</span>'+(i.slip_path?'<br><span style="font-size:13px">'+tx('Shop sent a slip · see Money')+'</span>':'')+'</div><input class="in" id="sh-ref-'+esc(i.id)+'" placeholder="'+esc(tx('Transfer ref (optional)'))+'" style="max-width:170px"><button class="btn s" data-a="sh_adpaid" data-id="'+esc(i.id)+'">Mark paid</button></div>'}).join('')+'</div>'}).join(''):'<p class="mu">No orders yet.</p>')+'</div>';
 // orders
 var F={att:['payment_review','problem'],pay:['pending_payment','payment_review'],ship:['to_ship'],sent:['shipped'],done:['completed','refunded'],off:['cancelled']},tabs=[['att','Needs attention'],['pay','Waiting for payment'],['ship','To ship'],['sent','Shipped'],['done','Done'],['off','Cancelled'],['all','All']];
 var shIn=function(t,o){return t=='all'||F[t].indexOf(o.status)>-1||(t=='att'&&o.status=='to_ship'&&!!o.ship_by&&new Date(o.ship_by)<new Date())},T=SH.adTab||'att',L=d.os.filter(function(o){return shIn(T,o)});
@@ -2785,9 +2785,9 @@ function uxMixed(ids){var m={};(ids||[]).forEach(function(i){var p=P[i];if(p)(p.
 function uxIdea(o){var it=(o.it||[]).filter(function(i){return P[i]});return !!(window.lkCan&&window.lkIsDemo&&it.length&&!lkCan(o).length&&it.every(lkIsDemo))}
 function uxBuyFirst(L){return L.map(function(o,i){return {o:o,i:i,n:window.lkCan?lkCan(o).length:0}}).sort(function(a,b){return (b.n>0)-(a.n>0)||a.i-b.i}).map(function(x){return x.o})}
 function uxShopLink(){var n=window.shReal?Object.keys(P).filter(function(i){return shReal(P[i])}).length:0;if(!n)return '';
-return '<p style="margin:14px 0 0"><button type="button" class="btn s" data-a="ux_shop" style="background:#c8f0d2;color:#0f1014;box-shadow:none">🛍 '+esc(tx(n==1?'1 item from real shops':n+' items from real shops'))+' · '+tx('Shop now')+'</button></p>'}
+return '<p style="margin:14px 0 0"><button type="button" class="btn s" data-a="ux_shop" style="background:#c8f0d2;color:#0f1014;box-shadow:none">'+esc(tx(n==1?'1 item from real shops':n+' items from real shops'))+' · '+tx('Shop now')+'</button></p>'}
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="ux_shop"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();var s=document.getElementById('shopnow');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},true);
-(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'🎲 Random Outfit':'🎲 สุ่มชุด','Start Gacha':'เริ่มสุ่มชุด','Gacha Again':'สุ่มอีกครั้ง','Shop This Look':'ช้อปชุดนี้','Every Look Is Special.':'ทุกลุคมีความพิเศษ','🎲 Every Look Is Special.':'🎲 ทุกลุคมีความพิเศษ','Random Outfit':'สุ่มชุด','Outfit idea · samples':'ไอเดียชุด · สินค้าตัวอย่าง','Shop now':'ช้อปเลย','Shop website':'เว็บไซต์ของร้าน','1 item from real shops':'ของจริงจากร้าน 1 ชิ้น',
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Random Outfit':'สุ่มชุด','Start Gacha':'เริ่มสุ่มชุด','Gacha Again':'สุ่มอีกครั้ง','Shop This Look':'ช้อปชุดนี้','Every Look Is Special.':'ทุกลุคมีความพิเศษ','Every Look Is Special.':'ทุกลุคมีความพิเศษ','Random Outfit':'สุ่มชุด','Outfit idea · samples':'ไอเดียชุด · สินค้าตัวอย่าง','Shop now':'ช้อปเลย','Shop website':'เว็บไซต์ของร้าน','1 item from real shops':'ของจริงจากร้าน 1 ชิ้น',
 'This outfit is an idea made from sample products. They cannot be bought yet; use it for inspiration or swap in items from real shops.':'ชุดนี้เป็นไอเดียแต่งตัวจากสินค้าตัวอย่าง ยังซื้อไม่ได้ ใช้เป็นแรงบันดาลใจ หรือกด "ปรับแต่งในตัวสร้างชุด" เพื่อเปลี่ยนเป็นของจากร้านจริงได้',
 'Save your outfit, then buy from real shops right here, or visit their store.':'บันทึกชุดไว้ แล้วซื้อของจากร้านจริงได้ในเว็บนี้เลย หรือไปที่ร้านโดยตรง'});
 TR.push([/^(\d+) items from real shops$/,'ของจริงจากร้าน $1 ชิ้น']);
@@ -2914,7 +2914,7 @@ TR.push([/^This includes (\d+) products from real shops\.$/,'รายการ�
 function uxStart(){var st=(window.SK?SK():[]).slice(0,6);
 return '<div class="cd" style="padding:18px;box-shadow:inset 0 0 0 1px var(--ln)"><h3 style="margin:0 0 4px">'+tx('Start your outfit')+'</h3><p class="mu" style="margin:0 0 14px">'+tx('Pick a way to begin. You can change every piece later.')+'</p>'
 +'<div style="display:grid;gap:10px"><button type="button" class="btn" data-a="am" style="justify-content:center">'+tx('+ Add the first item')+'</button>'
-+'<a class="btn g" href="#/discover" style="justify-content:center">'+tx('Start from a ready-made outfit')+'</a><a class="btn g" href="#/gacha" style="justify-content:center">🎲 '+tx('Random outfit for me')+'</a></div>'
++'<a class="btn g" href="#/discover" style="justify-content:center">'+tx('Start from a ready-made outfit')+'</a><a class="btn g" href="#/gacha" style="justify-content:center">'+tx('Random outfit for me')+'</a></div>'
 +(st.length?'<p class="mu" style="margin:14px 0 6px">'+tx('Or start from a style')+'</p><div style="display:flex;flex-wrap:wrap;gap:8px">'+st.map(function(s){var k=s.k||s.id||s.slug||s;var n=s.n||s.name||k;return '<a href="#/style/'+esc(k)+'" style="display:inline-block;padding:7px 14px;border:1px solid var(--ln);border-radius:999px;color:inherit;text-decoration:none;font-weight:600;font-size:14px">'+esc(tx(n))+'</a>'}).join('')+'</div>':'')+'</div>'}
 function uxVerify(u){if(!u||!AU.sb)return '';return ' <button type="button" class="btn g s" data-a="ux_resend" style="margin-top:6px">'+tx(AU.cool>Date.now()?'Email sent · check your inbox':'Send confirmation email again')+'</button>'}
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="ux_resend"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();var em=AU.user&&AU.user.email;if(!em||AU.cool>Date.now()){toast('We already sent it. Please wait a minute before asking again.');return}
@@ -2953,7 +2953,7 @@ if(UL.ask!=id){UL.ask=id;render();setTimeout(function(){if(UL.ask==id){UL.ask=nu
 '"Only in outfits" takes products off Discover and style pages, but outfits still show every piece. "Hide everywhere" also removes them from outfits.':'"แสดงเฉพาะในชุด" = สินค้าหายจากหน้าสำรวจและหน้าสไตล์ แต่ชุดยังแสดงครบทุกชิ้น · "ซ่อนทุกที่" = หายจากชุดด้วย',
 'Now only in outfits':'ตั้งเป็นแสดงเฉพาะในชุดแล้ว','Back in product lists':'กลับมาแสดงในรายการสินค้าแล้ว','Hide everywhere':'ซ่อนทุกที่','Not saved. Please try again.':'บันทึกไม่สำเร็จ กรุณาลองใหม่'});
 // ==================== SELLER: shops can always find their shop (menu + profile), a start checklist, and a public shop page ====================
-// Menu: "🏪 My shop" for shop members, "My shop (in review)" while the application is checked, "Sell with us" for everyone else.
+// Menu: "My shop" for shop members, "My shop (in review)" while the application is checked, "Sell with us" for everyone else.
 // Partner Center: quick actions (add product, view shop as customers see it, copy shop link) + a 5-step start checklist for owners.
 // Public shop page: #/shop/<store id or slug> with the shop's products, its outfits and contact buttons.
 var SL={uid:null,mem:0,app:null,loading:false,goEdit:false};
@@ -2963,13 +2963,13 @@ var ids=(r[0].data||[]).map(function(m){return m.store_id}),shops=[],wait=0;
 if(ids.length){try{var a=await AU.sb.from('stores').select('id,name,slug,status').in('id',ids);shops=a.data||[]}catch(e){}
 try{var o=await AU.sb.from('orders').select('id,status').in('store_id',ids);wait=(o.data||[]).filter(function(x){return x.status=='to_ship'||x.status=='payment_review'}).length}catch(e){}}
 SL.loading=false;if(!AU.user||AU.user.id!=uid)return;SL.uid=uid;SL.mem=ids.length;SL.shops=shops;SL.wait=wait;var ap=(r[1].data||[]).slice().sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at))});SL.app=(ap[0]||{}).status||null;render()}).catch(function(){SL.loading=false;SL.uid=uid})}catch(e){SL.loading=false;SL.uid=uid}}
-function slNav(){if(!window.shOn||!shOn())return [];setTimeout(slCheck,0);if(AU.user&&SL.uid==AU.user.id&&SL.mem)return [['#/partner','🏪 My shop']];
+function slNav(){if(!window.shOn||!shOn())return [];setTimeout(slCheck,0);if(AU.user&&SL.uid==AU.user.id&&SL.mem)return [['#/partner','My shop']];
 if(AU.user&&SL.uid==AU.user.id&&(SL.app=='submitted'||SL.app=='changes_requested'||SL.app=='draft'))return [['#/partner',SL.app=='submitted'?'My shop (in review)':'Finish shop application']];return [['#/sell','Sell with us']]} // KEEP #/sell: shop landing page from invitations
 function slShopUrl(id){var s=SBC.stores&&SBC.stores[id];return location.origin+location.pathname+'#/shop/'+encodeURIComponent((s&&s.slug)||id)}
 // profile card
 function slProfileCard(){if(!AU.user)return '';setTimeout(slCheck,0);if(SL.uid!=AU.user.id)return '';
-if(SL.mem)return '<div class="cd" style="padding:14px 16px;margin-top:18px"><h3 style="margin:0 0 4px">🏪 '+tx('My shop')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Add products, handle orders and edit your shop profile in the Partner Center.')+'</p>'+slLinks()+'</div>';
-if(SL.app=='submitted')return '<div class="cd" style="padding:14px 16px;margin-top:18px"><h3 style="margin:0 0 4px">🏪 '+tx('My shop')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Your shop application is being checked. We will email you when it is approved.')+'</p><a class="btn g s" href="#/partner">'+tx('See application')+'</a></div>';
+if(SL.mem)return '<div class="cd" style="padding:14px 16px;margin-top:18px"><h3 style="margin:0 0 4px">'+tx('My shop')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Add products, handle orders and edit your shop profile in the Partner Center.')+'</p>'+slLinks()+'</div>';
+if(SL.app=='submitted')return '<div class="cd" style="padding:14px 16px;margin-top:18px"><h3 style="margin:0 0 4px">'+tx('My shop')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Your shop application is being checked. We will email you when it is approved.')+'</p><a class="btn g s" href="#/partner">'+tx('See application')+'</a></div>';
 return '<div class="cd" style="padding:14px 16px;margin-top:18px"><h3 style="margin:0 0 4px">'+tx('Have a fashion shop?')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Open your shop on STYLE PLAY. Customers pay you directly by PromptPay.')+'</p><a class="btn g s" href="#/sell">'+tx('Sell with us')+'</a></div>'}
 // Partner Center: quick actions + start checklist
 function slStart(s,own){if(!s)return '';if(SL.goEdit){SL.goEdit=false;setTimeout(function(){if(!SV.ed)svEdOpen(null);SV.tab='edit';render()},0)}
@@ -2986,10 +2986,10 @@ return act+'<div class="cd" style="padding:14px 16px;margin-top:12px"><div style
 function slLinks(){var w=SL.wait||0;return '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href="#/partner/prod">'+tx('My products')+'</a><a class="btn g s" href="#/partner/edit">'+tx('+ Add product')+'</a>'
 +'<a class="btn g s" href="#/partner/orders">'+esc(tx('Shop orders'))+(w?' <span class="sp2" style="background:#ffd6e2;margin-left:4px">'+w+'</span>':'')+'</a><a class="btn g s" href="#/partner/store">'+tx('Shop profile')+'</a><a class="btn g s" href="#/partner/board">'+tx('Sales')+'</a></div>'}
 function slHome(){if(!AU.user)return '';setTimeout(slCheck,0);if(SL.uid!=AU.user.id)return '';
-if(SL.mem){var sh=(SL.shops||[])[0]||{},w=SL.wait||0;return '<div class="cd" style="padding:14px 16px;box-shadow:inset 0 0 0 2px #1a7f37;margin:0 auto 22px;max-width:760px;text-align:left"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div><span class="mu" style="font-size:13px">'+tx('Your shop')+'</span><br><b style="font-size:1.15em">🏪 '+esc(sh.name||tx('My shop'))+'</b></div>'
+if(SL.mem){var sh=(SL.shops||[])[0]||{},w=SL.wait||0;return '<div class="cd" style="padding:14px 16px;box-shadow:inset 0 0 0 2px #1a7f37;margin:0 auto 22px;max-width:760px;text-align:left"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div><span class="mu" style="font-size:13px">'+tx('Your shop')+'</span><br><b style="font-size:1.15em">'+esc(sh.name||tx('My shop'))+'</b></div>'
 +(w?'<a href="#/partner/orders" class="sp2" style="background:#ffd6e2;text-decoration:none;color:inherit">'+esc(w==1?tx('1 order needs you'):tx(w+' orders need you'))+'</a>':'')+'</div>'+slLinks()+'</div>'}
-if(SL.app=='submitted')return '<div class="cd" style="padding:12px 16px;margin:0 auto 22px;max-width:760px;text-align:left"><b>🏪 '+tx('Your shop application is being checked.')+'</b> <a href="#/partner"><u>'+tx('See application')+'</u></a></div>';
-if(SL.app=='draft'||SL.app=='changes_requested')return '<div class="cd" style="padding:12px 16px;margin:0 auto 22px;max-width:760px;text-align:left"><b>🏪 '+tx(SL.app=='draft'?'Your shop application is not sent yet.':'STYLE PLAY asked for changes to your shop application.')+'</b> <a href="#/partner"><u>'+tx('Finish shop application')+'</u></a></div>';
+if(SL.app=='submitted')return '<div class="cd" style="padding:12px 16px;margin:0 auto 22px;max-width:760px;text-align:left"><b>'+tx('Your shop application is being checked.')+'</b> <a href="#/partner"><u>'+tx('See application')+'</u></a></div>';
+if(SL.app=='draft'||SL.app=='changes_requested')return '<div class="cd" style="padding:12px 16px;margin:0 auto 22px;max-width:760px;text-align:left"><b>'+tx(SL.app=='draft'?'Your shop application is not sent yet.':'STYLE PLAY asked for changes to your shop application.')+'</b> <a href="#/partner"><u>'+tx('Finish shop application')+'</u></a></div>';
 return ''}
 // #/partner/<tab> opens that tab directly
 function slDeep(p){var h=location.hash;if(SL.dh==h)return;SL.dh=h;var t=p[2];if(['board','prod','edit','orders','money','stock','reviews','store'].indexOf(t)<0)return;if(t=='edit'){svEdOpen(null)}SV.tab=t;SV.bad={};setTimeout(function(){window.scrollTo(0,0)},0)}
@@ -3008,7 +3008,7 @@ if(b.getAttribute('data-a')=='sl_add'){SL.goEdit=true;location.hash='#/partner';
 if(b.getAttribute('data-a')=='sl_tab'){var t=b.getAttribute('data-id');if(t=='edit'&&!SV.ed)svEdOpen(null);SV.tab=t;SV.bad={};render();window.scrollTo(0,0);return}
 var u=slShopUrl(b.getAttribute('data-id'));var done=function(){toast('Shop link copied. Put it in your Instagram bio or LINE.')};
 try{navigator.clipboard.writeText(u).then(done,function(){window.prompt?0:0;toast(u)})}catch(x){toast(u)}},true);
-(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'My products':'สินค้าของฉัน','Shop orders':'คำสั่งซื้อของร้าน','Shop profile':'โปรไฟล์ร้าน','Sales':'ยอดขาย','Your shop':'ร้านของคุณ','1 order needs you':'มี 1 คำสั่งซื้อรอคุณ','Your shop application is being checked.':'กำลังตรวจใบสมัครร้านของคุณ','Your shop application is not sent yet.':'ใบสมัครร้านของคุณยังไม่ได้ส่ง','STYLE PLAY asked for changes to your shop application.':'STYLE PLAY ขอให้แก้ไขใบสมัครร้าน','🎲 Gacha':'🎲 กาชา','Gacha':'กาชา','🏪 My shop':'🏪 ร้านของฉัน','My shop':'ร้านของฉัน','My shop (in review)':'ร้านของฉัน (รอตรวจ)','Finish shop application':'สมัครเปิดร้านต่อ','Sell with us':'เปิดร้านกับเรา',
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'My products':'สินค้าของฉัน','Shop orders':'คำสั่งซื้อของร้าน','Shop profile':'โปรไฟล์ร้าน','Sales':'ยอดขาย','Your shop':'ร้านของคุณ','1 order needs you':'มี 1 คำสั่งซื้อรอคุณ','Your shop application is being checked.':'กำลังตรวจใบสมัครร้านของคุณ','Your shop application is not sent yet.':'ใบสมัครร้านของคุณยังไม่ได้ส่ง','STYLE PLAY asked for changes to your shop application.':'STYLE PLAY ขอให้แก้ไขใบสมัครร้าน','Gacha':'กาชา','Gacha':'กาชา','My shop':'ร้านของฉัน','My shop':'ร้านของฉัน','My shop (in review)':'ร้านของฉัน (รอตรวจ)','Finish shop application':'สมัครเปิดร้านต่อ','Sell with us':'เปิดร้านกับเรา',
 'Add products, handle orders and edit your shop profile in the Partner Center.':'เพิ่มสินค้า จัดการคำสั่งซื้อ และแก้ข้อมูลร้านได้ที่ศูนย์พาร์ทเนอร์','Open my shop':'เข้าร้านของฉัน','+ Add product':'+ เพิ่มสินค้า',
 'Your shop application is being checked. We will email you when it is approved.':'กำลังตรวจใบสมัครร้านของคุณ จะแจ้งทางอีเมลเมื่ออนุมัติ','See application':'ดูใบสมัคร','Have a fashion shop?':'มีร้านแฟชั่นไหม? เสื้อผ้า รองเท้า กระเป๋า เครื่องประดับ',
 'Open your shop on STYLE PLAY. Customers pay you directly by PromptPay.':'เปิดร้านบน STYLE PLAY ได้ ลูกค้าโอนเงินตรงเข้าพร้อมเพย์ของร้าน','View my shop as customers see it':'ดูหน้าร้านแบบที่ลูกค้าเห็น','Copy shop link':'คัดลอกลิงก์ร้าน',
@@ -3133,7 +3133,7 @@ else{var sizes=(p.sizes||[]).filter(function(s){return c.rows[s]}).concat(Object
 if(!sizes.length||!use.length)return '';
 h+=' <span class="mu" style="font-size:13px">('+u+')</span><div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums"><thead><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)">'+tx('Size')+'</th>'+use.map(function(x){return '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)">'+esc(tx(x[1]))+'</th>'}).join('')+(p.sp?'<th style="text-align:right;padding:6px 8px;border-bottom:1px solid var(--ln)">'+tx('Price')+'</th>':'')+'</tr></thead><tbody>'
 +sizes.map(function(s){var on=window.SH&&SH.sz&&SH.sz[p.id]==s;return '<tr'+(on?' style="background:rgba(26,127,55,.08);font-weight:600"':'')+'><td style="padding:6px 8px;border-bottom:1px solid var(--ln)">'+esc(tx(s))+'</td>'+use.map(function(x){return '<td style="padding:6px 8px;border-bottom:1px solid var(--ln)">'+esc(c.rows[s][x[0]]||'—')+'</td>'}).join('')+(p.sp?'<td style="padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right">'+m$(szP(p,s))+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>'}
-if(SZT[k])h+='<p class="mu" style="margin:8px 0 0;font-size:13px">📏 '+tx(SZT[k])+'</p>';return h+'</div>'}
+if(SZT[k])h+='<p class="mu" style="margin:8px 0 0;font-size:13px">'+tx(SZT[k])+'</p>';return h+'</div>'}
 // shop / admin form: prices per size + size chart (k = 'ed' or 'aed')
 function szAttr(k){var e=SV[k];if(!e)return {};if(!e.attrs||typeof e.attrs!='object')e.attrs={};return e.attrs}
 function szExtra(k,e){var kind=szKind(e.category),a=szAttr(k),cur=szList(e.sizes),cols=SZC[kind],h='';
@@ -3260,7 +3260,7 @@ var h='<div data-f="'+k+'.colors" style="margin:6px 0 16px"><p class="mu" style=
 +cols.filter(function(c){return !vrPalHex(c.n)}).map(function(c){return '<button type="button" class="on" data-a="vr_pc" data-k="'+k+'" data-id="'+esc(c.n)+'" aria-pressed="true" title="'+esc(tx('Remove'))+'">'+vrDot(c.h,c.n)+' ✕</button>'}).join('')+'</div>';
 var ad=VR_ADD[k]||{n:'',h:'#888888'};
 h+='<div style="display:flex;gap:8px;margin-top:8px;max-width:420px;align-items:center"><input class="in" id="vradd-'+k+'" data-vradd="'+k+'" placeholder="'+esc(tx('Other colour, e.g. Mint'))+'" maxlength="40" value="'+esc(ad.n)+'" style="flex:1;min-width:0"><input type="color" data-vraddh="'+k+'" value="'+esc(ad.h)+'" aria-label="'+esc(tx('Colour shade'))+'" style="width:44px;height:40px;border:0;background:none;padding:0"><button type="button" class="btn g s" data-a="vr_cadd" data-k="'+k+'">'+tx('+ Add')+'</button></div>';
-var ims=vrImgs(k,e);if(ims.length)h+='<div style="margin-top:8px"><button type="button" class="btn g s" data-a="vr_sug" data-k="'+k+'"'+(e._vsBusy?' disabled':'')+'>🎨 '+tx(e._vsBusy?'Looking at the photo…':'Suggest colours from the photo')+'</button>'
+var ims=vrImgs(k,e);if(ims.length)h+='<div style="margin-top:8px"><button type="button" class="btn g s" data-a="vr_sug" data-k="'+k+'"'+(e._vsBusy?' disabled':'')+'>'+tx(e._vsBusy?'Looking at the photo…':'Suggest colours from the photo')+'</button>'
 +(e.vsug&&e.vsug.length?'<p class="mu" style="margin:6px 0 4px;font-size:13px">'+tx('Suggestion only. Tap to add if it is right:')+'</p><div class="ch" style="flex-wrap:wrap">'+e.vsug.map(function(n){return '<button type="button" data-a="vr_pc" data-k="'+k+'" data-id="'+esc(n)+'"'+(on(n)?' disabled':'')+'>+ '+vrDot(vrPalHex(n),n)+'</button>'}).join('')+'</div>':e.vsug?'<p class="mu" style="margin:6px 0 0;font-size:13px">'+tx('No clear colour found in the photo. Please choose it yourself.')+'</p>':'')+'</div>';
 if(!cols.length)return h+'<p class="mu" style="margin:8px 0 0;font-size:13px">'+(e.color?esc(tx('Colour now')+': '+e.color)+' · ':'')+tx('Choose colours so customers can pick one. Leave empty if the item comes in one look only.')+'</p></div>';
 if(e.id&&!e._vrReady)return h+'<p class="mu" style="margin:10px 0 0">'+tx('Loading options…')+'</p></div>';
@@ -3379,15 +3379,15 @@ svEdOpen(null);var e=SV.ed;
 Object.assign(e,{name:(String(src.name||'').replace(/\s*\(สำเนา\)\s*$/,'')+' (สำเนา)').slice(0,200),price:src.price,category:src.category,gender:src.gender,description:src.description,brand:src.brand,color:src.color,sizes:src.sizes,styles:(src.styles||[]).slice(),attrs:a,url:'',
 cols:cols,vmap:vmap,_vold:[],_vrReady:true,_dupOf:String(src.name||''),_dupUrl:String(src.url||p.product_url||'').trim(),_dupSkus:skus});
 if(src._pp)e._pp=true;if(src._sc)e._sc=true;SV.tab='edit';SV.bad={};render();window.scrollTo(0,0);toast('Copied. Add the new link and photos, then save.')}
-function vrDupNote(e){if(e._dupOf)return '<div role="status" style="background:var(--s2,#eef0f6);border-radius:14px;padding:12px 14px;margin:8px 0 14px"><b>📄 '+esc(tx('Copy of')+' “'+e._dupOf+'”')+'</b><p class="mu" style="margin:4px 0 0">'+tx('Not saved yet. Colours, sizes, prices and stock are copied. Please add: the new product link and new photos. SKUs are left empty so they do not repeat.')+'</p></div>';
-return e.id?'<p style="margin:4px 0 12px">'+svBtn('g s','vr_dup',e.id,'📄 Copy this product')+'</p>':''}
+function vrDupNote(e){if(e._dupOf)return '<div role="status" style="background:var(--s2,#eef0f6);border-radius:14px;padding:12px 14px;margin:8px 0 14px"><b>'+esc(tx('Copy of')+' “'+e._dupOf+'”')+'</b><p class="mu" style="margin:4px 0 0">'+tx('Not saved yet. Colours, sizes, prices and stock are copied. Please add: the new product link and new photos. SKUs are left empty so they do not repeat.')+'</p></div>';
+return e.id?'<p style="margin:4px 0 12px">'+svBtn('g s','vr_dup',e.id,'Copy this product')+'</p>':''}
 // refuse saving a copy with the original's link; keep copy SKUs different from the original's
 var VR_DUPS0=svEdSave;svEdSave=async function(){var e=SV.ed;if(e&&e._dupUrl&&String(e.url||'').trim()&&String(e.url).trim()==e._dupUrl){SV.bad=Object.assign({},SV.bad,{'ed.url':'This is the link of the original product. Use the link of the new product.'});toast('This is the link of the original product. Use the link of the new product.');render();var f=document.querySelector('[data-f="ed.url"]');if(f)f.scrollIntoView({block:'center'});return false}
 var r=await VR_DUPS0.apply(this,arguments);if(r&&e&&e.id){e._dupOf=null}return r};
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="vr_sku"]'):null;if(!b)return;var ed=SV[b.getAttribute('data-k')];if(!ed||!ed._dupSkus||!ed._dupSkus.length)return;
 setTimeout(function(){var n=0;Object.keys(ed.vmap||{}).forEach(function(k){var x=ed.vmap[k];if(x.sku&&ed._dupSkus.indexOf(String(x.sku).toUpperCase())>-1){x.sku=(x.sku+'-2').slice(0,60);n++}});if(n)vrRender()},0)},true);
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="vr_dup"]'):null;if(!b||b.disabled)return;e.preventDefault();vrDup(b.getAttribute('data-id'))},true);
-(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Copy':'คัดลอก','📄 Copy this product':'📄 คัดลอกสินค้านี้','Copy of':'สำเนาของ','Copied. Add the new link and photos, then save.':'คัดลอกแล้ว ใส่ลิงก์และรูปของสินค้าใหม่ แล้วกดบันทึก','Could not copy. Please try again.':'คัดลอกไม่สำเร็จ ลองใหม่อีกครั้ง',
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Copy':'คัดลอก','Copy this product':'คัดลอกสินค้านี้','Copy of':'สำเนาของ','Copied. Add the new link and photos, then save.':'คัดลอกแล้ว ใส่ลิงก์และรูปของสินค้าใหม่ แล้วกดบันทึก','Could not copy. Please try again.':'คัดลอกไม่สำเร็จ ลองใหม่อีกครั้ง',
 'Not saved yet. Colours, sizes, prices and stock are copied. Please add: the new product link and new photos. SKUs are left empty so they do not repeat.':'ยังไม่ได้บันทึก สี ไซซ์ ราคา และสต็อกคัดลอกมาให้แล้ว สิ่งที่ต้องใส่เอง: ลิงก์สินค้าใหม่ และรูปใหม่ ส่วน SKU เว้นว่างไว้ เพื่อไม่ให้ซ้ำกับของเดิม',
 'This is the link of the original product. Use the link of the new product.':'ลิงก์นี้เป็นของสินค้าเดิม กรุณาใส่ลิงก์ของสินค้าใหม่'});
 // ==================== BUYER SERVICE FEE: Thai wording (overrides older commission wording) ====================
@@ -3610,13 +3610,13 @@ function gfSwap(n){var o=GC.res&&getO(GC.res.id);if(!o)return;var cur=o.it[n],k=
 var gfAct0=gAct;gAct=function(a,id){if(a=='roll'&&GC.src=='fav'&&!gfCan()){toast('Save at least one item in the parts you picked first.');return}return gfAct0(a,id)};
 var gfPage0=gacha;gacha=function(){var h=gfPage0(),f=GC.src=='fav',n=(S.f&&S.f.p||[]).filter(function(i){return P[i]}).length;
   h=h.replace(/<button type="button" class="hr" data-a="f" data-k="o" data-id="gf[^"]*"[^>]*>[^<]*<\/button>/,'');
-  var src='<div class="ch" role="tablist" style="justify-content:center;margin:16px 0 4px"><button type="button" role="tab" aria-selected="'+!f+'" class="'+(f?'':'on')+'" data-a="gf_src" data-id="all">🎲 <span>All outfits</span></button><button type="button" role="tab" aria-selected="'+f+'" class="'+(f?'on':'')+'" data-a="gf_src" data-id="fav">♡ <span>From my saved items</span> ('+n+')</button></div>';
+  var src='<div class="ch" role="tablist" style="justify-content:center;margin:16px 0 4px"><button type="button" role="tab" aria-selected="'+!f+'" class="'+(f?'':'on')+'" data-a="gf_src" data-id="all"><span>All outfits</span></button><button type="button" role="tab" aria-selected="'+f+'" class="'+(f?'on':'')+'" data-a="gf_src" data-id="fav">♡ <span>From my saved items</span> ('+n+')</button></div>';
   if(f){h=h.replace(/<div class="gch">[\s\S]*?<\/div>/,'');if(!gfCan())src+='<p class="mu" style="text-align:center;margin:6px 0 0">'+tx('Save at least one item in the parts you picked first.')+' <a href="#/discover"><u>'+tx('Find items')+'</u></a></p>'}
-  var parts='<p class="lb" style="text-align:center;margin:14px 0 6px">'+tx('Parts to shuffle (head to toe)')+'</p><div class="ch" role="group" style="justify-content:center;flex-wrap:wrap">'+GF_PARTS.map(function(p){var on=!!GC.parts[p[0]];return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="gf_part" data-id="'+p[0]+'">'+p[1]+' <span>'+tx(p[2])+'</span></button>'}).join('')+'</div>';
+  var parts='<p class="lb" style="text-align:center;margin:14px 0 6px">'+tx('Parts to shuffle (head to toe)')+'</p><div class="ch" role="group" style="justify-content:center;flex-wrap:wrap">'+GF_PARTS.map(function(p){var on=!!GC.parts[p[0]];return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-a="gf_part" data-id="'+p[0]+'"><span>'+tx(p[2])+'</span></button>'}).join('')+'</div>';
   var k=h.indexOf('<div class="gch">');if(k<0)k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+src+h.slice(k);
   k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+parts+h.slice(k);
   var o=GC.res&&getO(GC.res.id),gt=h.indexOf('<div class="gact">');
-  if(o&&gt>=0){var rows='<div class="gfsw" style="margin:4px 0 14px"><p class="lb" style="margin:0 0 6px">'+tx('Change one piece')+'</p>'+o.it.map(function(i,n){var p=P[i];if(!p)return '';var pt=GF_PARTS.filter(function(x){return x[0]==gfPart(i)})[0]||['','•',''];return '<div class="rw" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+pt[1]+' '+esc(p.n)+'</span><button type="button" class="btn g s" data-a="gf_sw" data-id="'+n+'" aria-label="'+esc(tx('Shuffle this piece'))+'">🔁</button></div>'}).join('')+'</div>';h=h.slice(0,gt)+rows+h.slice(gt)}
+  if(o&&gt>=0){var rows='<div class="gfsw" style="margin:4px 0 14px"><p class="lb" style="margin:0 0 6px">'+tx('Change one piece')+'</p>'+o.it.map(function(i,n){var p=P[i];if(!p)return '';var pt=GF_PARTS.filter(function(x){return x[0]==gfPart(i)})[0]||['','•',''];return '<div class="rw" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.n)+'</span><button type="button" class="btn g s" data-a="gf_sw" data-id="'+n+'" aria-label="'+esc(tx('Shuffle this piece'))+'">🔁</button></div>'}).join('')+'</div>';h=h.slice(0,gt)+rows+h.slice(gt)}
   return h};
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="gf_src"],[data-a="gf_part"],[data-a="gf_sw"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
   if(a=='gf_src'){GC.src=id;GC.res=null;render()}else if(a=='gf_part'){GC.parts[id]=GC.parts[id]?0:1;render()}else gfSwap(+id)},true);
@@ -3787,6 +3787,90 @@ sec(tx('Saved looks'),looks.length?'<div class="g">'+looks.map(function(o){retur
 sec(tx('Saved pieces'),prods.length?'<div class="g gp">'+prods.map(function(i){return pc(P[i])}).join('')+'</div>':'',tx('Nothing saved yet. Tap ♡ on any card.'))+
 (f.s.length?sec(tx('Saved styles'),'<div class="g sg">'+f.s.map(sc).join('')+'</div>',''):'')+'</div>'};
 if(window.TX)Object.assign(TX,{'AI illustration':'ภาพประกอบ AI','Style feed':'ฟีดสไตล์','Find a look you love, tap ♡ to keep it, then make it your own.':'เจอลุคที่ชอบ กด ♡ เก็บไว้ แล้วเอาไปจัดเป็นสไตล์ของคุณ','pieces':'ชิ้น','Save':'เก็บ','Pieces':'ดูชิ้น','Remix':'จัดลุคนี้ต่อ','Share':'แชร์','Whole look':'รวมทั้งลุค','buy piece by piece':'ซื้อทีละชิ้นได้','Love this look':'ชอบลุคนี้','Not my style':'ไม่ใช่แนวฉัน','Swipe up for the next look':'ปัดขึ้นเพื่อดูลุคถัดไป','You have seen every look':'คุณดูครบทุกลุคแล้ว','New looks are added every week. Want to try making your own?':'ลุคใหม่จะมาเพิ่มทุกสัปดาห์ ระหว่างนี้ลองจัดลุคของคุณเองดูไหม','Make my own look':'จัดลุคของฉันเอง','Watch again':'ดูอีกครั้ง','Back to explore':'กลับไปสำรวจลุค','Back to feed':'กลับไปฟีด','View / buy':'ดู / ซื้อ','Pieces in this look':'ชิ้นในลุคนี้','Total':'รวม','Close':'ปิด','Thanks for sharing your style':'ขอบคุณที่บอกสไตล์ของคุณ','My closet':'ตู้ของฉัน','Saved looks':'ลุคที่เก็บไว้','Saved pieces':'ชิ้นที่เก็บไว้','Saved styles':'สไตล์ที่เก็บไว้','My outfits':'ชุดของฉัน','More':'เพิ่มเติม','Create outfit':'สร้างชุด'});
+})();
+</script>
+
+<!-- motion layer: press feedback, reveals, hero flow, heart burst, page transition, image blur-up -->
+<style id="mo-css">
+.mo-p{transition:transform .12s ease-out!important;transform:scale(.95)!important}
+.mo-up{transition:transform .45s cubic-bezier(.34,1.56,.64,1)!important}
+.hero{position:relative;isolation:isolate}
+@media (prefers-reduced-motion:no-preference){
+ .hero::before{content:'';position:absolute;inset:-25% -10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(38% 30% at 20% 30%,rgba(255,120,170,.38),transparent 70%),radial-gradient(34% 28% at 80% 22%,rgba(120,140,255,.32),transparent 70%),radial-gradient(40% 32% at 60% 70%,rgba(200,150,255,.30),transparent 70%);
+  animation:moFlow 16s ease-in-out infinite alternate}
+ @keyframes moFlow{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(4%,-3%,0) rotate(6deg)}100%{transform:translate3d(-4%,3%,0) rotate(-5deg)}}
+ body.mo-in .hero .hh>*{animation:moRise .8s cubic-bezier(.2,.8,.2,1) both}
+ body.mo-in .hero .hh>h1{animation:moTitle 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:.08s}
+ body.mo-in .hero .hh>:nth-child(1){animation-delay:0s}
+ body.mo-in .hero .hh>:nth-child(3){animation-delay:.25s}
+ body.mo-in .hero .hh>:nth-child(4){animation-delay:.36s}
+ body.mo-in .hero .hh>:nth-child(5){animation-delay:.46s}
+ body.mo-in .hero .hh>:nth-child(n+6){animation-delay:.56s}
+ @keyframes moRise{from{opacity:0;transform:translateY(22px)}}
+ @keyframes moTitle{from{opacity:0;transform:translateY(34px) scale(.96);filter:blur(10px);letter-spacing:.02em}}
+ #app.mo-pg{animation:moPage .42s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes moPage{from{opacity:0;transform:translateY(12px)}}
+ .mo-rv{opacity:0;transform:translateY(28px) scale(.97)}
+ .mo-rv.mo-on{opacity:1;transform:none;transition:opacity .6s ease-out,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+ .hr.mo-pop{animation:moHeart .55s cubic-bezier(.34,1.56,.64,1)}
+ @keyframes moHeart{0%{transform:scale(.6)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+ .mo-spark{position:fixed;z-index:999;width:7px;height:7px;border-radius:50%;pointer-events:none;background:var(--pk);animation:moSpark .6s ease-out forwards}
+ @keyframes moSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+ img.mo-wait{filter:blur(14px);transform:scale(1.06);opacity:.55}
+ img.mo-ld{transition:filter .6s ease-out,transform .7s ease-out,opacity .5s ease-out}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .cd,.sfc{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+ .cd:not(:has(input,textarea,select)):hover{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(255,79,134,.35),0 22px 40px -18px rgba(255,79,134,.45)}
+ .sfc:hover{transform:translateY(-4px)}
+ .sfi img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+ .sfc:hover .sfi img{transform:scale(1.05)}
+ .sfc:hover .sfi{box-shadow:0 18px 36px -18px rgba(58,70,255,.45)}
+ .btn:hover{transform:translateY(-2px)}
+ .gch button{transition:transform .25s,box-shadow .25s}
+ .gch button:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--pk),0 8px 18px -10px rgba(255,79,134,.6)}
+}
+</style>
+<script>
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('touchstart',function(){},{passive:true});
+// press feedback
+var cur=null;
+function target(e){var t=e.target;if(!t.closest)return null;if(t.closest('input,textarea,select,label'))return null;
+ var c=t.closest('.sfc,.cd');if(c&&c.querySelector('input,textarea,select'))c=null;
+ var b=t.closest('.btn,.gch button,.hr,.nl a,.chip,button,[role=button]');
+ if(b&&b.classList.contains('hr'))return b;
+ if(c&&t.closest('a'))return c;
+ return b||c}
+function up(){if(!cur)return;var el=cur;cur=null;el.classList.remove('mo-p');el.classList.add('mo-up');setTimeout(function(){el.classList.remove('mo-up')},460)}
+document.addEventListener('pointerdown',function(e){if(RM||e.button>0)return;cur=target(e);if(cur)cur.classList.add('mo-p')},true);
+['pointerup','pointercancel','dragstart'].forEach(function(n){document.addEventListener(n,up,true)});
+document.addEventListener('pointermove',function(e){if(cur&&!cur.contains(e.target))up()},{passive:true});
+window.addEventListener('scroll',up,{passive:true});
+// heart burst (the page re-renders after a favorite, so find the new heart afterwards)
+document.addEventListener('click',function(e){var h=e.target.closest&&e.target.closest('.hr[data-a="f"]');if(!h||RM)return;
+ var k=h.dataset.k,id=h.dataset.id,was=h.getAttribute('aria-pressed')=='true';
+ setTimeout(function(){var n=document.querySelector('.hr[data-a="f"][data-k="'+k+'"][data-id="'+CSS.escape(id)+'"]')||h;
+  n.classList.remove('mo-pop');void n.offsetWidth;n.classList.add('mo-pop');
+  if(was)return;var r=n.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(var i=0;i<10;i++){var s=document.createElement('i'),a=i/10*Math.PI*2,d=26+Math.random()*16;s.className='mo-spark';
+   s.style.left=(cx-3.5)+'px';s.style.top=(cy-3.5)+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');
+   if(i%2)s.style.background='#ffb347';document.body.appendChild(s);setTimeout(function(x){x.remove()}.bind(null,s),650)}},0)},true);
+// scroll reveal, only right after arriving on a page (not on every re-render)
+var until=0,io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var el=en.target;el.style.setProperty('--d',Math.min(n++,5)*0.07+'s');el.classList.add('mo-on');io.unobserve(el);setTimeout(function(){el.classList.remove('mo-rv','mo-on');el.style.removeProperty('--d')},1300)}})},{rootMargin:'0px 0px -8% 0px'}):null;
+function tag(root){if(RM||!io||Date.now()>until||document.body.classList.contains('adm'))return;
+ (root.querySelectorAll?root:document).querySelectorAll('.cd,.sfc,.sh').forEach(function(el){if(el.dataset.mo||el.closest('.mo-rv')||el.closest('#md'))return;el.dataset.mo=1;el.classList.add('mo-rv');io.observe(el)})}
+function imgs(root){if(RM)return;(root.querySelectorAll?root:document).querySelectorAll('.sfi img,img.cvimg').forEach(function(im){if(im.dataset.mi)return;im.dataset.mi=1;
+ if(im.complete&&im.naturalWidth)return;im.classList.add('mo-ld','mo-wait');var done=function(){im.classList.remove('mo-wait')};im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true});setTimeout(done,6000)})}
+function arrive(){until=Date.now()+3000;var app=document.getElementById('app');
+ if(!RM&&app){app.classList.remove('mo-pg');void app.offsetWidth;app.classList.add('mo-pg');setTimeout(function(){app.classList.remove('mo-pg')},500)}
+ document.body.classList.add('mo-in');clearTimeout(arrive.t);arrive.t=setTimeout(function(){document.body.classList.remove('mo-in')},1400);
+ tag(document);imgs(document)}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType==1){tag(n);imgs(n)}})})}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(arrive,0)});
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',arrive);else arrive();
 })();
 </script>
 
