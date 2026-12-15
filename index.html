@@ -4024,13 +4024,17 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 .tb .tbh input{flex:1;min-width:0;border:0;font:700 15px inherit;font-family:inherit;background:transparent;padding:4px 0;color:#121212}
 .tb .tbh button{border:1px solid #e3e3ea;background:#fff;border-radius:999px;padding:5px 10px;font:500 11.5px inherit;font-family:inherit;cursor:pointer;color:#55525c;white-space:nowrap}
 .tb .tbs{position:relative;margin:6px 14px 8px;height:25vh;min-height:190px;border-radius:18px;overflow:hidden;
- background:url(/assets/rug.webp) center/cover,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbf8f4 0,#f3ede6 70%,#ece4dc 100%)}
+ background:#f3d9df url(/assets/rug_pink.webp) center/cover}
 @media(min-width:820px){.tb .tbs{height:440px}}
+.tb .tbs.rw{background:#eeebe6 url(/assets/rug_white.webp) center/cover}
+.tb .tbrug{position:absolute;right:8px;bottom:8px;z-index:30;display:flex;gap:6px;background:rgba(255,255,255,.75);padding:4px;border-radius:999px;backdrop-filter:blur(4px)}
+.tb .tbrug button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0;box-shadow:0 0 0 1px #ddd}
+.tb .tbrug button.on{box-shadow:0 0 0 2px #121212}
 @media(max-width:819px){.tb .tbw{display:none!important}.tb .tbh{padding-top:6px}.tb .tbb{padding-bottom:4px}.tb .tbt b{font-size:18px}.tb .tbr2{padding-bottom:10px}}
 .tb .tbs img{position:absolute;object-fit:contain;cursor:pointer;transition:left .32s cubic-bezier(.2,.9,.3,1.15),top .32s cubic-bezier(.2,.9,.3,1.15),width .32s,height .32s;filter:drop-shadow(0 1px 2px rgba(40,30,20,.22)) drop-shadow(0 9px 14px rgba(40,30,20,.2))}
 .tb .tbs img.pop{animation:tbpop .35s ease}
 @keyframes tbpop{0%{scale:.6;opacity:0}100%{scale:1;opacity:1}}
-.tb .tbe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a19aa8;font-size:13px;text-align:center;padding:20px}
+.tb .tbe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6d6470;font-weight:600;text-shadow:0 1px 2px rgba(255,255,255,.8);font-size:13px;text-align:center;padding:20px}
 .tb .tbw{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
 .tb .tbw span{flex:none;display:flex;align-items:center;gap:5px;background:#f6f6f9;border-radius:999px;padding:3px 9px 3px 3px;font-size:11px;cursor:pointer}
 .tb .tbw img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%}
@@ -4093,7 +4097,7 @@ var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จ
 'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้','Matches':'เข้ากับชุดนี้',
 'Pieces in this look':'สินค้าในลุคนี้','Buy piece by piece, no need to buy the whole outfit':'ซื้อทีละชิ้นได้ ไม่ต้องซื้อทั้งชุด','View / buy':'ดู / ซื้อ','Close':'ปิด',
 'No pieces in this category match the chosen style':'ไม่มีสินค้าในหมวดนี้ที่ตรงกับสไตล์ที่เลือก','Could not find an outfit within budget. Try a bigger budget':'หาชุดที่อยู่ในงบไม่เจอ ลองเพิ่มงบดูนะ',
-'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Undo':'ยกเลิก','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
+'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Undo':'ยกเลิก','Pink rug':'พรมชมพู','White rug':'พรมขาว','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
 for(var k in TBX)if(window.TX&&!TX[k])TX[k]=TBX[k];
 function t(s){return window.tx?tx(s):s}
 var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
@@ -4146,11 +4150,13 @@ function layout(w,SW,SH){var g=function(s){if(!w[s])return null;var p=P[w[s]],r=
  var x0=Math.min.apply(0,v.map(function(r){return r.x})),x1=Math.max.apply(0,v.map(function(r){return r.x+r.w})),y0=Math.min.apply(0,v.map(function(r){return r.y})),y1=Math.max.apply(0,v.map(function(r){return r.y+r.h}));
  var k=Math.min(SW*0.9/(x1-x0),SH*0.9/(y1-y0),SH*0.92/150),ox=(SW-(x1-x0)*k)/2-x0*k,oy=(SH-(y1-y0)*k)/2-y0*k;
  v.forEach(function(r){r.x=Math.round(ox+r.x*k);r.y=Math.round(oy+r.y*k);r.w=Math.round(r.w*k);r.h=Math.round(r.h*k)});return R}
-function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),ks=Object.keys(w);
- if(!ks.length){el.innerHTML='<div class="tbe">'+t('Tap any piece below to put it on')+'</div>';return}
+function rugBtns(){var r=rug();return '<div class="tbrug"><button type="button" data-tb="rug" data-v="pink" class="'+(r=='pink'?'on':'')+'" style="background:#f2c4cf" aria-label="'+t('Pink rug')+'"></button><button type="button" data-tb="rug" data-v="white" class="'+(r=='white'?'on':'')+'" style="background:#f4f1ec" aria-label="'+t('White rug')+'"></button></div>'}
+function rug(){try{return localStorage.getItem('tb_rug')||'pink'}catch(e){return 'pink'}}
+function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),ks=Object.keys(w);el.classList.toggle('rw',rug()=='white');
+ if(!ks.length){el.innerHTML='<div class="tbe">'+t('Tap any piece below to put it on')+'</div>'+rugBtns();return}
  var L=layout(w,el.clientWidth||360,el.clientHeight||300),lim={top:5,dress:3,outer:7,bottom:3,shoes:10,bag:12,hat:12,acc:14};
  el.innerHTML=ks.map(function(s){var p=P[w[s]],q=L[s];if(!q)return '';var rot=((hs(p.id)*2-1)*(lim[s]||6)).toFixed(1);var u=img(p);
-  return u?'<img src="'+esc(sbImg(u))+'" class="'+(s==Z.pop?'pop':'')+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+q.w+'px;height:'+q.h+'px;z-index:'+q.z+';transform:rotate('+rot+'deg)" data-tb="rm" data-s="'+s+'" alt="'+esc(p.n)+'" title="'+esc(t('Tap a piece on the outfit to take it off'))+'">':''}).join('');Z.pop=null}
+  return u?'<img src="'+esc(sbImg(u))+'" class="'+(s==Z.pop?'pop':'')+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+q.w+'px;height:'+q.h+'px;z-index:'+q.z+';transform:rotate('+rot+'deg)" data-tb="rm" data-s="'+s+'" alt="'+esc(p.n)+'" title="'+esc(t('Tap a piece on the outfit to take it off'))+'">':''}).join('')+rugBtns();Z.pop=null}
 function thumb(p){var u=img(p);return u?'<img src="'+esc(sbImg(u))+'" alt="" loading="lazy"'+((p.cut||p.cutout)?'':' class="cv"')+'>':''}
 function rep(sl){var l=list().filter(function(p){return slot(p)==sl&&img(p)});return l[1]||l[0]}
 function side(){var w=W(),ks=Object.keys(w),T=totW(w),b=Z.bud;
@@ -4205,6 +4211,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
  else if(a=='sub'){Z.sub=v;paint()}
  else if(a=='sty'){Z.sty=v;paint()}
  else if(a=='bud'){Z.bud=+v;paint()}
+ else if(a=='rug'){try{localStorage.setItem('tb_rug',v)}catch(x){}stage()}
  else if(a=='sheet')sheet();
  else if(a=='shx'){var s=document.getElementById('tbsh');if(s)s.remove()}
  else if(a=='rnd')rnd();
