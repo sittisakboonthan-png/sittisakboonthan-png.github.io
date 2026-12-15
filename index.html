@@ -1272,7 +1272,7 @@ return '<div class="w pg" style="max-width:860px">'
 +'</div>'}
 
 function render(){var p=decodeURIComponent(location.hash.slice(1)||'/').split('/'),r=p[1]||'',a=p[2];
-var map={'':home,sell:pgSell,gacha:gacha,discover:discover,style:function(){return sty(a)},builder:builder,add:function(){S.am=true;history.replaceState(null,'','#/builder');return builder()},outfits:outfits,favs:favs,closet:function(){return window.sfCloset?sfCloset():favs()},swipe:function(){return window.sfSwipe?sfSwipe(a):home()},diag:diag,admin:adm,partner:pcPage,profile:profile,login:pgLogin,signup:pgSignup,forgot:pgForgot,reset:pgReset,product:function(){return prod(a)},shop:function(){return window.slShop?slShop(a):home()},look:function(){return look(a)},l:function(){return window.slLook?slLook(a,p[3]):home()},cart:function(){return shCart()},checkout:function(){return shCheckout()},orders:function(){return shOrders()},order:function(){return shOrder(a)},legal:function(){return lgPage(a)},label:function(){return pgLabel(a)}};
+var map={'':home,sell:pgSell,gacha:gacha,discover:discover,style:function(){return sty(a)},builder:function(){if(window.tbBuilder&&!S.bman&&!S.am)return tbBuilder();var r=builder();return window.tbManualBar&&!S.am?r.replace('<div class="w pg">','<div class="w pg">'+tbManualBar()):r},add:function(){S.am=true;history.replaceState(null,'','#/builder');return builder()},outfits:outfits,favs:favs,closet:function(){return window.sfCloset?sfCloset():favs()},swipe:function(){return window.sfSwipe?sfSwipe(a):home()},diag:diag,admin:adm,partner:pcPage,profile:profile,login:pgLogin,signup:pgSignup,forgot:pgForgot,reset:pgReset,product:function(){return prod(a)},shop:function(){return window.slShop?slShop(a):home()},look:function(){return look(a)},l:function(){return window.slLook?slLook(a,p[3]):home()},cart:function(){return shCart()},checkout:function(){return shCheckout()},orders:function(){return shOrders()},order:function(){return shOrder(a)},legal:function(){return lgPage(a)},label:function(){return pgLabel(a)}};
 S.d.it=okIds(S.d.it);S.o.forEach(function(o){o.it=okIds(o.it)});if(r=='partner'&&ME===null&&!window.PCH&&window.claude){window.PCH=true;pcIdentity()}
 if(r=='admin'&&ADM===null&&!window.CHK&&window.claude){window.CHK=true;recheck().then(function(){window.CHK=false})}
 var was=document.body.classList.contains('adm'),isA=r=='admin';document.body.classList.toggle('adm',isA);document.body.classList.toggle('au-on',['login','signup','forgot','reset'].indexOf(r)>-1);if(isA&&!was){document.body.classList.add('adm-in');setTimeout(function(){document.body.classList.remove('adm-in')},1400)}
@@ -2774,7 +2774,7 @@ if(a=='op_real'){e.preal=b.checked;e.pn=36;setTimeout(render,0);return}ev.preven
 if(a=='op_open'){e.pick=true;render();return}if(a=='op_close'){e.pick=false;render();return}if(a=='op_cat'){e.pcat=id;e.pn=36;render();return}if(a=='op_more'){e.pn=(e.pn||36)+36;render();return}
 if(a=='op_add'){if(e.items.length>=12){toast('An outfit can have up to 12 items.');return}if(e.items.indexOf(id)<0)e.items.push(id);if(window.svClear)try{svClear('oed.items')}catch(x){}var y=window.scrollY;render();window.scrollTo(0,y);return}
 if(a=='op_rm'){e.items=e.items.filter(function(x){return x!=id});var y2=window.scrollY;render();window.scrollTo(0,y2)}},true);
-(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'+ Add products':'+ เพิ่มสินค้า','Choose products':'เลือกสินค้า','Done':'เสร็จ','All':'ทั้งหมด','Tops':'เสื้อ','Outerwear':'เสื้อนอก','Bottoms':'กางเกง/กระโปรง','Dresses':'เดรส','Shoes':'รองเท้า','Bags':'กระเป๋า','Hats':'หมวก','Accessories':'เครื่องประดับ',
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'+ Add products':'+ เพิ่มสินค้า','Choose products':'เลือกสินค้า','Done':'เสร็จ','All':'ทั้งหมด','Tops':'เสื้อ','Outerwear':'เสื้อนอก','Pants & skirts':'กางเกง/กระโปรง','Dresses':'เดรส','Shoes':'รองเท้า','Bags':'กระเป๋า','Hats':'หมวก','Accessories':'เครื่องประดับ',
 'Real shops only (hide samples)':'เฉพาะร้านจริง (ซ่อนสินค้าตัวอย่าง)','No products here.':'ไม่มีสินค้าในหมวดนี้','Show more':'แสดงเพิ่ม','An outfit can have up to 12 items.':'ชุดหนึ่งมีได้สูงสุด 12 ชิ้น','No items yet. Tap "+ Add products" to choose.':'ยังไม่มีสินค้า กด "+ เพิ่มสินค้า" เพื่อเลือก'});
 render();requestAnimationFrame(tick);auInit();
 (async function(){try{if(!window.claude){ADM=false;return}DB=await claude.use('db');AI=await claude.use('sample');UP=await claude.use('assets');DLC=await claude.use('downloads');
@@ -4007,6 +4007,206 @@ function arrive(){until=Date.now()+3000;var app=document.getElementById('app');
 new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType==1){tag(n);imgs(n)}})})}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('hashchange',function(){setTimeout(arrive,0)});
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',arrive);else arrive();
+})();
+</script>
+
+<!-- ==================== Tap-to-wear outfit builder (15 Dec, Big asked for a Roblox-style avatar editor feel) ====================
+   Tap a piece = it goes on; tap again = off; a new piece in the same slot swaps the old one; a dress replaces top + bottom.
+   Pieces are drawn at real-life size (cm) so a vest is not as big as long trousers, then the whole outfit is scaled to fit.
+   Style + whole-outfit budget filters, a "goes with this outfit" tag, pieces sheet (buy piece by piece), share link, manual drag mode kept. -->
+<style>
+.tb{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 60px}
+.tb .tbl,.tb .tbr{min-width:0}
+@media(min-width:820px){.tb{grid-template-columns:420px minmax(0,1fr);gap:22px;padding:18px 20px 60px}.tb .tbl{position:sticky;top:84px;align-self:start;border-radius:22px;box-shadow:0 6px 24px rgba(20,20,40,.06)}}
+.tb .tbl{background:#fff;position:sticky;top:70px;z-index:5;border-bottom:1px solid #e6e6ee;border-radius:0 0 18px 18px}
+@media(min-width:820px){.tb .tbl{border-bottom:0}}
+.tb .tbh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 2px}
+.tb .tbh input{flex:1;min-width:0;border:0;font:700 15px inherit;font-family:inherit;background:transparent;padding:4px 0;color:#121212}
+.tb .tbh button{border:1px solid #e3e3ea;background:#fff;border-radius:999px;padding:5px 10px;font:500 11.5px inherit;font-family:inherit;cursor:pointer;color:#55525c;white-space:nowrap}
+.tb .tbs{position:relative;margin:6px 14px 8px;height:25vh;min-height:190px;border-radius:18px;overflow:hidden;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbf8f4 0,#f3ede6 70%,#ece4dc 100%)}
+@media(min-width:820px){.tb .tbs{height:440px}}
+@media(max-width:819px){.tb .tbw{display:none!important}.tb .tbh{padding-top:6px}.tb .tbb{padding-bottom:4px}.tb .tbt b{font-size:18px}.tb .tbr2{padding-bottom:10px}}
+.tb .tbs img{position:absolute;object-fit:contain;cursor:pointer;transition:left .32s cubic-bezier(.2,.9,.3,1.15),top .32s cubic-bezier(.2,.9,.3,1.15),width .32s,height .32s;filter:drop-shadow(0 1px 1px rgba(60,40,20,.18)) drop-shadow(0 8px 12px rgba(60,40,20,.16))}
+.tb .tbs img.pop{animation:tbpop .35s ease}
+@keyframes tbpop{0%{scale:.6;opacity:0}100%{scale:1;opacity:1}}
+.tb .tbe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a19aa8;font-size:13px;text-align:center;padding:20px}
+.tb .tbw{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
+.tb .tbw span{flex:none;display:flex;align-items:center;gap:5px;background:#f6f6f9;border-radius:999px;padding:3px 9px 3px 3px;font-size:11px;cursor:pointer}
+.tb .tbw img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%}
+.tb .tbw i{font-style:normal;color:#999;margin-left:2px}
+.tb .tbb{display:flex;align-items:center;gap:8px;padding:0 14px 6px}
+.tb .tbt{flex:1}.tb .tbt small{display:block;font-size:11px;color:#8a8a96}.tb .tbt b{font-size:20px}
+.tb .tbbud{padding:0 14px 6px}.tb .tbbud .tr{height:5px;border-radius:9px;background:#eee;overflow:hidden}.tb .tbbud .fl{height:100%;background:#2bb673;transition:width .3s}
+.tb .tbbud.over .fl{background:#e5484d}.tb .tbbud small{font-size:11px;color:#2b8a5c}.tb .tbbud.over small{color:#e5484d}
+.tb .tbr2{display:flex;gap:6px;padding:0 14px 12px}.tb .tbr2 .btn{padding:9px 12px;font-size:12px}
+.tb .tbpk{background:#ff4f8b;color:#fff;border-color:#ff4f8b;flex:1;justify-content:center}.tb .tbpk:disabled{background:#f3c2d3;border-color:#f3c2d3}
+.tb .tbtabs{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 8px;scrollbar-width:none}
+.tb .tbtab{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 10px;border-radius:14px;background:#fff;border:1.5px solid transparent;font-size:11.5px;cursor:pointer;position:relative;color:#121212}
+.tb .tbtab .ic{width:38px;height:38px;border-radius:10px;background:#f6f6f9;display:flex;align-items:center;justify-content:center}
+.tb .tbtab .ic img{width:32px;height:32px;object-fit:contain}
+.tb .tbtab .ic.mix{display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:3px}.tb .tbtab .ic.mix img{width:15px;height:15px}
+.tb .tbtab.on{border-color:#121212;background:#121212;color:#fff}.tb .tbtab.on .ic{background:#fff}
+.tb .tbtab .dot{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff4f8b;display:none}.tb .tbtab.has .dot{display:block}
+.tb .tbf{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.tb .tbf .lb{flex:none;font-size:11px;color:#8a8a96;margin-right:2px}
+.tb .tbc{flex:none;font-size:11.5px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #e3e3ea;cursor:pointer;color:#121212}
+.tb .tbc.on{background:#121212;border-color:#121212;color:#fff}.tb .tbc.info{background:#ffe3ee;border-color:#ff8fb3;color:#b0194f;cursor:default}
+.tb .tbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:0 14px}
+@media(min-width:560px){.tb .tbg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.tb .tbg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tb .tbi{background:#fff;border-radius:14px;padding:6px 6px 7px;cursor:pointer;position:relative;border:2px solid transparent;transition:transform .12s}
+.tb .tbi:active{transform:scale(.95)}
+.tb .tbi .ph{aspect-ratio:1;border-radius:10px;background:#f6f6f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tb .tbi .ph img{width:86%;height:86%;object-fit:contain}.tb .tbi .ph img.cv{width:100%;height:100%;object-fit:cover}
+.tb .tbi p{margin:5px 2px 0;font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#55525c}
+.tb .tbi .st{font-size:9.5px;color:#a19aa8;margin:1px 2px 0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .tbi b{display:block;margin:1px 2px 0;font-size:12px}
+.tb .tbi.on{border-color:#ff4f8b}
+.tb .tbi .tbck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#ff4f8b;color:#fff;font-size:13px;display:none;align-items:center;justify-content:center}.tb .tbi.on .tbck{display:flex}
+.tb .tbi .tbtg{position:absolute;left:10px;top:10px;font-size:9.5px;color:#fff;border-radius:6px;padding:1px 6px;display:none}
+.tb .tbi.over{opacity:.45}.tb .tbi.over .tbtg.tbob{display:block;background:#e5484d}
+.tb .tbi.mat .tbtg.tbmt{display:block;background:#2bb673}.tb .tbi.over .tbtg.tbmt{display:none}
+.tb .tbn{font-size:11px;color:#a19aa8;text-align:center;padding:16px}
+.tbsh{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.tbsh .shb{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px 22px;max-height:82vh;overflow:auto;animation:tbup .25s ease}
+@keyframes tbup{from{transform:translateY(60px);opacity:0}}
+.tbsh h3{margin:0 0 2px;font-size:17px}.tbsh .hint{font-size:11.5px;color:#8a8a96;margin:0 0 12px}
+.tbsh .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0f0f4}
+.tbsh .row img{width:54px;height:54px;object-fit:contain;background:#f6f6f9;border-radius:10px}
+.tbsh .row .i{flex:1;min-width:0}.tbsh .row .i b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbsh .row .i span{font-size:11px;color:#8a8a96}
+.tbsh .row .pr{font-weight:700;font-size:13px;margin-right:4px}
+.tbsh .row a{font-size:12px;background:#121212;color:#fff;text-decoration:none;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.tbsh .shf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;margin-top:6px;padding-top:12px}
+.tbman{display:flex;justify-content:flex-end;margin:-6px 0 10px}
+</style>
+<script>
+(function(){
+var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จัดเอง (ลากวาง)','Tap-to-wear mode':'โหมดแตะเลือก','Tap any piece below to put it on':'แตะเสื้อผ้าด้านล่าง เพื่อใส่ลงชุด',
+'Outfit total':'รวมทั้งชุด','See the pieces in this look':'ดูสินค้าในลุคนี้','Random':'สุ่มชุด','Clear':'ล้าง','Share':'แชร์',
+'All':'ทั้งหมด','Tops':'เสื้อ','Pants & skirts':'กางเกง/กระโปรง','Dresses':'เดรส','Outerwear':'เสื้อคลุม','Shoes':'รองเท้า','Bags':'กระเป๋า','Hats':'หมวก','Extras':'ของแต่ง',
+'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้',
+'Pieces in this look':'สินค้าในลุคนี้','Buy piece by piece, no need to buy the whole outfit':'ซื้อทีละชิ้นได้ ไม่ต้องซื้อทั้งชุด','View / buy':'ดู / ซื้อ','Close':'ปิด',
+'No pieces in this category match the chosen style':'ไม่มีสินค้าในหมวดนี้ที่ตรงกับสไตล์ที่เลือก','Could not find an outfit within budget. Try a bigger budget':'หาชุดที่อยู่ในงบไม่เจอ ลองเพิ่มงบดูนะ',
+'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
+for(var k in TBX)if(window.TX&&!TX[k])TX[k]=TBX[k];
+function t(s){return window.tx?tx(s):s}
+var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
+var STYS=['Korean','Minimal','Streetwear','Y2K','Casual'],BUDS=[0,1000,1500,2000];
+var Z={tab:'all',sub:'all',sty:'all',bud:0,pop:null,ar:{}};
+function slot(p){var c=(p.cat||'').toLowerCase(),s=(p.sub||'').toLowerCase()+' '+(p.n||'').toLowerCase();
+ if(/dress/.test(c))return 'dress';
+ if(/jacket|outer|coat/.test(c))return 'outer';
+ if(/pant|jean|short|skirt|bottom|trouser|legging/.test(c))return 'bottom';
+ if(/shoe|sneaker|boot|sandal|loafer|heel/.test(c))return 'shoes';
+ if(/bag/.test(c))return 'bag';
+ if(/hat|cap/.test(c))return 'hat';
+ if(/top|shirt|sweater|hoodie|tee|knit|blouse|cardigan|vest/.test(c))return 'top';
+ return 'acc'}
+// real garment length in cm (or width for shoes/hats/small things); a guess from category + name until shops give real sizes
+function realSize(p){var c=(p.cat||'').toLowerCase(),n=((p.sub||'')+' '+(p.n||'')).toLowerCase(),sl=slot(p);
+ if(sl=='shoes')return {w:/boot/.test(c+n)?25:27};
+ if(sl=='hat')return {w:29};
+ if(sl=='bag')return /sling|belt|waist/.test(n)?{w:36}:/shoulder|mini|clutch/.test(n)?{h:36}:{h:58};
+ if(sl=='acc')return /necklace|chain/.test(n)?{h:38}:/sunglass|glasses/.test(n)?{w:15}:/sock/.test(n)?{h:24}:/clip|pin|ring|earring/.test(n)?{w:8}:/tie|bow/.test(n)?{w:12}:/belt/.test(n)?{w:60}:{h:30};
+ if(sl=='dress')return {h:/mini/.test(n)?78:/maxi|long/.test(n)?115:88};
+ if(sl=='outer')return {h:/long|trench|coat/.test(n+c)?110:/short|crop/.test(n)?55:62};
+ if(sl=='bottom'){if(/skirt/.test(c+n))return {h:/mini/.test(n)?36:/maxi|long|midi/.test(n)?92:48};if(/short|jort/.test(c+n))return {h:/jort|bermuda/.test(n)?45:36};return {h:102}}
+ if(/vest/.test(n))return {h:58};if(/crop|baby|bralette|bra|tube/.test(n))return {h:46};if(/cami|tank/.test(n))return {h:50};
+ if(/hoodie/.test(c+n))return {h:/oversize/.test(n)?75:68};if(/cardigan/.test(n))return {h:56};if(/sweater|knit/.test(c+n))return {h:63};
+ if(/shirt/.test(c)&&!/t-shirt/.test(c))return {h:/oversize/.test(n)?80:72};
+ return {h:/oversize/.test(n)?75:64}}
+function img(p){return p.cutout||p.image||''}
+function ar(p){var u=img(p);if(!u)return 1;if(Z.ar[u])return Z.ar[u];var im=new Image();im.onload=function(){Z.ar[u]=im.naturalWidth/im.naturalHeight||1;if(document.getElementById('tbs'))stage()};im.src=sbImg(u);return 0.85}
+function W(){var w={};(S.d.it||[]).forEach(function(id){var p=P[id];if(p)w[slot(p)]=id});if(w.dress){delete w.top;delete w.bottom}return w}
+function setW(w){var o=['hat','outer','top','dress','bottom','shoes','bag','acc'];S.d.it=o.filter(function(k){return w[k]}).map(function(k){return w[k]});save()}
+function list(){return Object.keys(P).map(function(i){return P[i]}).filter(function(p){return p&&p.available!==false&&!p.unlisted})}
+function stylesOf(p){return p.styles||[p.st]}
+function domStyle(w){var c={},b=null,n=0;Object.keys(w).forEach(function(k){stylesOf(P[w[k]]).forEach(function(s){c[s]=(c[s]||0)+1})});for(var s in c)if(c[s]>n){b=s;n=c[s]}return b}
+function totW(w){return Object.keys(w).reduce(function(a,k){return a+P[w[k]].price},0)}
+function cost(w,p){var s=slot(p),x={};for(var k in w)x[k]=w[k];x[s]=p.id;if(s=='dress'){delete x.top;delete x.bottom}if((s=='top'||s=='bottom'))delete x.dress;return totW(x)}
+function hs(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h/9973}
+function layout(w,SW,SH){var g=function(s){if(!w[s])return null;var p=P[w[s]],r=realSize(p),a=ar(p);return r.h?{h:r.h,w:r.h*a,n:(p.n||'').toLowerCase()}:{w:r.w,h:r.w/a,n:(p.n||'').toLowerCase()}};
+ var R={},T=g('dress')||g('top'),O=g('outer'),B=w.dress?null:g('bottom'),Sh=g('shoes'),BG=g('bag'),HT=g('hat'),A=g('acc'),main=T||O,low;
+ if(T)R[w.dress?'dress':'top']={x:-T.w/2-3,y:0,w:T.w,h:T.h,z:4};
+ if(O){if(T)R.outer={x:-T.w/2-O.w*0.42,y:-1,w:O.w,h:O.h,z:2};else R.outer={x:-O.w/2,y:0,w:O.w,h:O.h,z:4}}
+ var mh=main?main.h:0,waist=main?Math.min(mh*0.78,42):40;
+ if(B){R.bottom={x:-B.w/2+3,y:waist,w:B.w,h:B.h,z:3};low=waist+B.h}else low=main?mh:0;
+ if(Sh){var long=B&&B.h>80,sy=low+(long?3:16);R.shoes={x:-Sh.w/2+(long?B.w*0.32:6),y:sy-(long?Sh.h*0.55:0),w:Sh.w,h:Sh.h,z:5}}
+ var wide=Math.max(T?T.w:0,B?B.w:0,O&&!T?O.w:0,20);
+ if(BG)R.bag={x:wide/2-12,y:waist-2,w:BG.w,h:BG.h,z:6};
+ if(HT)R.hat={x:-(T?T.w:30)/2-HT.w*0.55,y:-HT.h*0.45,w:HT.w,h:HT.h,z:6};
+ if(A){if(/necklace|chain/.test(A.n)&&main)R.acc={x:-A.w/2,y:2,w:A.w,h:A.h,z:7};else if(/sock/.test(A.n)&&R.shoes)R.acc={x:R.shoes.x+R.shoes.w-4,y:R.shoes.y-A.h+6,w:A.w,h:A.h,z:4};else R.acc={x:-wide/2-A.w+4,y:-2,w:A.w,h:A.h,z:7}}
+ var v=Object.keys(R).map(function(k){return R[k]});if(!v.length)return R;
+ var x0=Math.min.apply(0,v.map(function(r){return r.x})),x1=Math.max.apply(0,v.map(function(r){return r.x+r.w})),y0=Math.min.apply(0,v.map(function(r){return r.y})),y1=Math.max.apply(0,v.map(function(r){return r.y+r.h}));
+ var k=Math.min(SW*0.9/(x1-x0),SH*0.9/(y1-y0),SH*0.62/45),ox=(SW-(x1-x0)*k)/2-x0*k,oy=(SH-(y1-y0)*k)/2-y0*k;
+ v.forEach(function(r){r.x=Math.round(ox+r.x*k);r.y=Math.round(oy+r.y*k);r.w=Math.round(r.w*k);r.h=Math.round(r.h*k)});return R}
+function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),ks=Object.keys(w);
+ if(!ks.length){el.innerHTML='<div class="tbe">'+t('Tap any piece below to put it on')+'</div>';return}
+ var L=layout(w,el.clientWidth||360,el.clientHeight||300),lim={top:5,dress:3,outer:7,bottom:3,shoes:10,bag:12,hat:12,acc:14};
+ el.innerHTML=ks.map(function(s){var p=P[w[s]],q=L[s];if(!q)return '';var rot=((hs(p.id)*2-1)*(lim[s]||6)).toFixed(1);var u=img(p);
+  return u?'<img src="'+esc(sbImg(u))+'" class="'+(s==Z.pop?'pop':'')+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+q.w+'px;height:'+q.h+'px;z-index:'+q.z+';transform:rotate('+rot+'deg)" data-tb="rm" data-s="'+s+'" alt="'+esc(p.n)+'" title="'+esc(t('Tap a piece on the outfit to take it off'))+'">':''}).join('');Z.pop=null}
+function thumb(p){var u=img(p);return u?'<img src="'+esc(sbImg(u))+'" alt="" loading="lazy"'+(p.cutout?'':' class="cv"')+'>':''}
+function rep(sl){var l=list().filter(function(p){return slot(p)==sl&&img(p)});return l[1]||l[0]}
+function side(){var w=W(),ks=Object.keys(w),T=totW(w),b=Z.bud;
+ var h='<div class="tbh"><input id="nm" value="'+esc(S.d.name||'My look')+'" aria-label="Outfit name"><button type="button" data-tb="man">'+t('Arrange myself')+'</button></div>';
+ h+='<div class="tbs" id="tbs"></div>';
+ h+='<div class="tbw">'+ks.map(function(s){var p=P[w[s]];return '<span data-tb="rm" data-s="'+s+'">'+(img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+esc(p.n)+'<i>✕</i></span>'}).join('')+'</div>';
+ h+='<div class="tbb"><div class="tbt"><small>'+t('Outfit total')+'</small><b>'+m$(T)+'</b></div><button class="btn" data-a="saveo">'+t(S.d.id?'Save Changes':'Save Outfit')+'</button></div>';
+ if(b)h+='<div class="tbbud'+(T>b?' over':'')+'"><div class="tr"><div class="fl" style="width:'+Math.min(100,T/b*100)+'%"></div></div><small>'+(T>b?t('Over budget')+' '+m$(T-b):(LG()=='th'?'งบ '+m$(b)+' · เหลือ '+m$(b-T):'Budget '+m$(b)+' · '+m$(b-T)+' left'))+'</small></div>';
+ h+='<div class="tbr2"><button class="btn tbpk" data-tb="sheet"'+(ks.length?'':' disabled')+'>'+t('See the pieces in this look')+(ks.length?' ('+ks.length+')':'')+'</button>'+(ks.length?'<button class="btn g" data-a="sl_link" data-id="'+esc(JSON.stringify({it:S.d.it,n:S.d.name||''}))+'">'+t('Share')+'</button>':'')+'<button class="btn g" data-tb="rnd">'+t('Random')+'</button><button class="btn g" data-tb="clr">'+t('Clear')+'</button></div>';
+ return h}
+function grid(){var w=W(),on={},ds=domStyle(w),b=Z.bud;Object.keys(w).forEach(function(k){on[w[k]]=1});
+ var ORD=TABS.map(function(x){return x[0]}),L=list().filter(function(p){return Z.tab=='all'||slot(p)==Z.tab});
+ if(Z.tab=='all')L.sort(function(a,c){return ORD.indexOf(slot(a))-ORD.indexOf(slot(c))});
+ var cats=[];if(Z.tab!='all')L.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
+ var show=L.filter(function(p){return (Z.sub=='all'||p.cat==Z.sub)&&(Z.sty=='all'||stylesOf(p).indexOf(Z.sty)>-1)});
+ if(ds&&Z.tab!='all')show.sort(function(a,c){return (stylesOf(c).indexOf(ds)>-1)-(stylesOf(a).indexOf(ds)>-1)});
+ var h='<div class="tbtabs">'+TABS.map(function(x){var k=x[0];if(k=='all')return '<div class="tbtab'+(Z.tab=='all'?' on':'')+'" data-tb="tab" data-v="all"><span class="ic mix">'+['top','bottom','shoes','bag'].map(function(s){var r=rep(s);return r?'<img src="'+esc(sbImg(img(r)))+'" alt="">':''}).join('')+'</span>'+t(x[1])+'</div>';
+  var r=w[k]?P[w[k]]:rep(k);if(!list().some(function(p){return slot(p)==k}))return '';return '<div class="tbtab'+(k==Z.tab?' on':'')+(w[k]?' has':'')+'" data-tb="tab" data-v="'+k+'"><span class="dot"></span><span class="ic">'+(r&&img(r)?'<img src="'+esc(sbImg(img(r)))+'" alt="">':'')+'</span>'+t(x[1])+'</div>'}).join('')+'</div>';
+ h+='<div class="tbf"><span class="lb">'+t('Style')+'</span>'+['all'].concat(STYS).map(function(s){return '<span class="tbc'+(s==Z.sty?' on':'')+'" data-tb="sty" data-v="'+s+'">'+(s=='all'?t('All styles'):s)+'</span>'}).join('')+'</div>';
+ h+='<div class="tbf"><span class="lb">'+t('Outfit budget')+'</span>'+BUDS.map(function(v){return '<span class="tbc'+(v==b?' on':'')+'" data-tb="bud" data-v="'+v+'">'+(v?(LG()=='th'?'ไม่เกิน ':'Up to ')+m$(v):t('No limit'))+'</span>'}).join('')+'</div>';
+ if(cats.length>1)h+='<div class="tbf">'+['all'].concat(cats).map(function(c){return '<span class="tbc'+(c==Z.sub?' on':'')+'" data-tb="sub" data-v="'+esc(c)+'">'+(c=='all'?t('All'):t(c))+'</span>'}).join('')+'</div>';
+ h+='<div class="tbg">'+(show.length?show.map(function(p){var isOn=!!on[p.id],ov=b&&!isOn&&cost(w,p)>b,mt=ds&&!isOn&&stylesOf(p).indexOf(ds)>-1;
+  return '<div class="tbi'+(isOn?' on':'')+(ov?' over':'')+(mt?' mat':'')+'" data-tb="put" data-v="'+esc(p.id)+'"><span class="tbck">✓</span><span class="tbtg tbob">'+t('Over budget')+'</span><span class="tbtg tbmt">'+t('Goes with this outfit')+'</span><div class="ph">'+thumb(p)+'</div><p>'+esc(p.n)+'</p><span class="st">'+esc(p.br||p.store||'')+'</span><b>'+m$(p.price)+'</b></div>'}).join(''):'<p class="tbn" style="grid-column:1/-1">'+t('No pieces in this category match the chosen style')+'</p>')+'</div>';
+ return h}
+function paint(){var a=document.getElementById('tbl'),c=document.getElementById('tbr');if(!a||!c)return;var y=window.scrollY;a.innerHTML=side();c.innerHTML=grid();stage();window.scrollTo(0,y)}
+window.tbBuilder=function(){setTimeout(function(){paint()},0);return '<div class="tb" id="tbx"><div class="tbl" id="tbl"></div><div class="tbr" id="tbr"></div></div>'};
+window.tbManualBar=function(){return '<div class="tbman"><button type="button" class="btn g s" data-tb="tap">'+t('Tap-to-wear mode')+'</button></div>'};
+function put(id){var p=P[id];if(!p)return;var w=W(),s=slot(p);
+ if(w[s]==id){delete w[s]}else{w[s]=id;if(s=='dress'){delete w.top;delete w.bottom}if(s=='top'||s=='bottom')delete w.dress;Z.pop=s}
+ setW(w);paint()}
+function sheet(){var w=W(),ks=Object.keys(w);var old=document.getElementById('tbsh');if(old)old.remove();if(!ks.length)return;
+ var d=document.createElement('div');d.className='tbsh';d.id='tbsh';
+ d.innerHTML='<div class="shb"><h3>'+t('Pieces in this look')+'</h3><p class="hint">'+t('Buy piece by piece, no need to buy the whole outfit')+'</p>'+ks.map(function(s){var p=P[w[s]];return '<div class="row">'+(img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+'<div class="i"><b>'+esc(p.n)+'</b><span>'+esc(p.store||p.br||'')+' · '+t(p.cat)+'</span></div><span class="pr">'+m$(p.price)+'</span><a href="#/product/'+esc(p.id)+'">'+t('View / buy')+'</a></div>'}).join('')+'<div class="shf"><span>'+t('Total')+' <b>'+m$(totW(w))+'</b></span><button class="btn g" data-tb="shx">'+t('Close')+'</button></div></div>';
+ document.body.appendChild(d)}
+function rnd(){var best=null,b=Z.bud;
+ for(var n=0;n<60;n++){var rs=Z.sty=='all'?STYS[Math.floor(Math.random()*STYS.length)]:Z.sty,w={};
+  var pick=function(s){var l=list().filter(function(p){return slot(p)==s&&img(p)&&stylesOf(p).indexOf(rs)>-1});if(!l.length)l=list().filter(function(p){return slot(p)==s&&img(p)});return l.length?l[Math.floor(Math.random()*l.length)].id:null};
+  if(Math.random()<.3)w.dress=pick('dress');else{w.top=pick('top');w.bottom=pick('bottom')}
+  w.shoes=pick('shoes');if(Math.random()<.5)w.bag=pick('bag');if(Math.random()<.3)w.hat=pick('hat');
+  Object.keys(w).forEach(function(k){if(!w[k])delete w[k]});var T=totW(w);
+  if(!best||T<best.T)best={w:w,T:T};if(!b||T<=b){best={w:w,T:T};break}}
+ Z.pop='shoes';setW(best.w);paint();if(b&&best.T>b)toast(t('Could not find an outfit within budget. Try a bigger budget'))}
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-tb]');if(!el)return;var a=el.getAttribute('data-tb'),v=el.getAttribute('data-v');
+ if(a=='put')put(v);
+ else if(a=='rm'){var w=W();delete w[el.getAttribute('data-s')];setW(w);paint();if(document.getElementById('tbsh'))sheet()}
+ else if(a=='tab'){Z.tab=v;Z.sub='all';paint()}
+ else if(a=='sub'){Z.sub=v;paint()}
+ else if(a=='sty'){Z.sty=v;paint()}
+ else if(a=='bud'){Z.bud=+v;paint()}
+ else if(a=='sheet')sheet();
+ else if(a=='shx'){var s=document.getElementById('tbsh');if(s)s.remove()}
+ else if(a=='rnd')rnd();
+ else if(a=='clr'){S.d.it=[];save();paint()}
+ else if(a=='man'){S.bman=1;render()}
+ else if(a=='tap'){S.bman=0;render()}});
+document.addEventListener('click',function(e){if(e.target&&e.target.id=='tbsh')e.target.remove()});
+document.addEventListener('keydown',function(e){if(e.key=='Escape'){var s=document.getElementById('tbsh');if(s)s.remove()}});
+window.addEventListener('hashchange',function(){var s=document.getElementById('tbsh');if(s)s.remove()});
+document.addEventListener('input',function(e){if(e.target&&e.target.id=='nm'&&document.getElementById('tbx')){S.d.name=e.target.value;save()}});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(stage,150)});
+if(/^#\/builder/.test(location.hash)&&window.render)render();
 })();
 </script>
 
