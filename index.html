@@ -4015,19 +4015,19 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
    Pieces are drawn at real-life size (cm) so a vest is not as big as long trousers, then the whole outfit is scaled to fit.
    Style + whole-outfit budget filters, a "goes with this outfit" tag, pieces sheet (buy piece by piece), share link, manual drag mode kept. -->
 <style>
-.tb{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 60px}
+.tb{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:76px 0 60px}
 .tb .tbl,.tb .tbr{min-width:0}
-@media(min-width:820px){.tb{grid-template-columns:420px minmax(0,1fr);gap:22px;padding:18px 20px 60px}.tb .tbl{position:sticky;top:84px;align-self:start;border-radius:22px;box-shadow:0 6px 24px rgba(20,20,40,.06)}}
+@media(min-width:820px){.tb{grid-template-columns:420px minmax(0,1fr);gap:22px;padding:84px 20px 60px}.tb .tbtop{position:sticky;top:70px;z-index:4;background:var(--bg,#f1f2f6);padding-bottom:4px}.tb .tbl{position:sticky;top:84px;align-self:start;border-radius:22px;box-shadow:0 6px 24px rgba(20,20,40,.06)}}
 .tb .tbl{background:#fff;position:sticky;top:70px;z-index:5;border-bottom:1px solid #e6e6ee;border-radius:0 0 18px 18px}
 @media(min-width:820px){.tb .tbl{border-bottom:0}}
 .tb .tbh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 2px}
 .tb .tbh input{flex:1;min-width:0;border:0;font:700 15px inherit;font-family:inherit;background:transparent;padding:4px 0;color:#121212}
 .tb .tbh button{border:1px solid #e3e3ea;background:#fff;border-radius:999px;padding:5px 10px;font:500 11.5px inherit;font-family:inherit;cursor:pointer;color:#55525c;white-space:nowrap}
 .tb .tbs{position:relative;margin:6px 14px 8px;height:25vh;min-height:190px;border-radius:18px;overflow:hidden;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbf8f4 0,#f3ede6 70%,#ece4dc 100%)}
+ background:url(/assets/rug.webp) center/cover,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbf8f4 0,#f3ede6 70%,#ece4dc 100%)}
 @media(min-width:820px){.tb .tbs{height:440px}}
 @media(max-width:819px){.tb .tbw{display:none!important}.tb .tbh{padding-top:6px}.tb .tbb{padding-bottom:4px}.tb .tbt b{font-size:18px}.tb .tbr2{padding-bottom:10px}}
-.tb .tbs img{position:absolute;object-fit:contain;cursor:pointer;transition:left .32s cubic-bezier(.2,.9,.3,1.15),top .32s cubic-bezier(.2,.9,.3,1.15),width .32s,height .32s;filter:drop-shadow(0 1px 1px rgba(60,40,20,.18)) drop-shadow(0 8px 12px rgba(60,40,20,.16))}
+.tb .tbs img{position:absolute;object-fit:contain;cursor:pointer;transition:left .32s cubic-bezier(.2,.9,.3,1.15),top .32s cubic-bezier(.2,.9,.3,1.15),width .32s,height .32s;filter:drop-shadow(0 1px 2px rgba(40,30,20,.22)) drop-shadow(0 9px 14px rgba(40,30,20,.2))}
 .tb .tbs img.pop{animation:tbpop .35s ease}
 @keyframes tbpop{0%{scale:.6;opacity:0}100%{scale:1;opacity:1}}
 .tb .tbe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a19aa8;font-size:13px;text-align:center;padding:20px}
@@ -4078,6 +4078,11 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 .tbsh .row .pr{font-weight:700;font-size:13px;margin-right:4px}
 .tbsh .row a{font-size:12px;background:#121212;color:#fff;text-decoration:none;border-radius:999px;padding:7px 12px;white-space:nowrap}
 .tbsh .shf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;margin-top:6px;padding-top:12px}
+.tbsn{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:90;display:flex;align-items:center;gap:12px;background:#121212;color:#fff;border-radius:18px;padding:10px 10px 10px 10px;box-shadow:0 12px 34px rgba(0,0,0,.28);width:min(92vw,440px);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+.tbsn.on{transform:translate(-50%,0)}
+.tbsn img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
+.tbsn .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}.tbsn .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbsn .tx small{color:#bbb;font-size:12px}
+.tbsn button{flex:none;border:0;border-radius:999px;background:#ff4f8b;color:#fff;font:700 14px inherit;font-family:inherit;padding:11px 18px;cursor:pointer}
 .tbman{display:flex;justify-content:flex-end;margin:-6px 0 10px}
 </style>
 <script>
@@ -4088,7 +4093,7 @@ var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จ
 'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้','Matches':'เข้ากับชุดนี้',
 'Pieces in this look':'สินค้าในลุคนี้','Buy piece by piece, no need to buy the whole outfit':'ซื้อทีละชิ้นได้ ไม่ต้องซื้อทั้งชุด','View / buy':'ดู / ซื้อ','Close':'ปิด',
 'No pieces in this category match the chosen style':'ไม่มีสินค้าในหมวดนี้ที่ตรงกับสไตล์ที่เลือก','Could not find an outfit within budget. Try a bigger budget':'หาชุดที่อยู่ในงบไม่เจอ ลองเพิ่มงบดูนะ',
-'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
+'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Undo':'ยกเลิก','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
 for(var k in TBX)if(window.TX&&!TX[k])TX[k]=TBX[k];
 function t(s){return window.tx?tx(s):s}
 var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
@@ -4162,20 +4167,24 @@ function grid(){var w=W(),on={},ds=domStyle(w),b=Z.bud;Object.keys(w).forEach(fu
  var cats=[];if(Z.tab!='all')L.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
  var show=L.filter(function(p){return (Z.sub=='all'||p.cat==Z.sub)&&(Z.sty=='all'||stylesOf(p).indexOf(Z.sty)>-1)});
  if(ds&&Z.tab!='all')show.sort(function(a,c){return (stylesOf(c).indexOf(ds)>-1)-(stylesOf(a).indexOf(ds)>-1)});
- var h='<div class="tbtabs">'+TABS.map(function(x){var k=x[0];if(k=='all')return '<div class="tbtab'+(Z.tab=='all'?' on':'')+'" data-tb="tab" data-v="all"><span class="ic mix">'+['top','bottom','shoes','bag'].map(function(s){var r=rep(s);return r?'<img src="'+esc(sbImg(img(r)))+'" alt="">':''}).join('')+'</span>'+t(x[1])+'</div>';
+ var h='<div class="tbtop"><div class="tbtabs">'+TABS.map(function(x){var k=x[0];if(k=='all')return '<div class="tbtab'+(Z.tab=='all'?' on':'')+'" data-tb="tab" data-v="all"><span class="ic mix">'+['top','bottom','shoes','bag'].map(function(s){var r=rep(s);return r?'<img src="'+esc(sbImg(img(r)))+'" alt="">':''}).join('')+'</span>'+t(x[1])+'</div>';
   var r=w[k]?P[w[k]]:rep(k);if(!list().some(function(p){return slot(p)==k}))return '';return '<div class="tbtab'+(k==Z.tab?' on':'')+(w[k]?' has':'')+'" data-tb="tab" data-v="'+k+'"><span class="dot"></span><span class="ic">'+(r&&img(r)?'<img src="'+esc(sbImg(img(r)))+'" alt="">':'')+'</span>'+t(x[1])+'</div>'}).join('')+'</div>';
  h+='<div class="tbf"><span class="lb">'+t('Style')+'</span>'+['all'].concat(STYS).map(function(s){return '<span class="tbc'+(s==Z.sty?' on':'')+'" data-tb="sty" data-v="'+s+'">'+(s=='all'?t('All styles'):s)+'</span>'}).join('')+'</div>';
  h+='<div class="tbf"><span class="lb">'+t('Outfit budget')+'</span>'+BUDS.map(function(v){return '<span class="tbc'+(v==b?' on':'')+'" data-tb="bud" data-v="'+v+'">'+(v?(LG()=='th'?'ไม่เกิน ':'Up to ')+m$(v):t('No limit'))+'</span>'}).join('')+'</div>';
  if(cats.length>1)h+='<div class="tbf">'+['all'].concat(cats).map(function(c){return '<span class="tbc'+(c==Z.sub?' on':'')+'" data-tb="sub" data-v="'+esc(c)+'">'+(c=='all'?t('All'):t(c))+'</span>'}).join('')+'</div>';
- h+='<div class="tbg">'+(show.length?show.map(function(p){var isOn=!!on[p.id],ov=b&&!isOn&&cost(w,p)>b,mt=ds&&!isOn&&stylesOf(p).indexOf(ds)>-1;
+ h+='</div><div class="tbg">'+(show.length?show.map(function(p){var isOn=!!on[p.id],ov=b&&!isOn&&cost(w,p)>b,mt=ds&&!isOn&&stylesOf(p).indexOf(ds)>-1;
   return '<div class="tbi'+(isOn?' on':'')+(ov?' over':'')+(mt?' mat':'')+'" data-tb="put" data-v="'+esc(p.id)+'"><span class="tbck">✓</span><span class="tbtg tbob">'+t('Over budget')+'</span><span class="tbtg tbmt">'+t('Matches')+'</span><div class="ph">'+thumb(p)+'</div><p>'+esc(p.n)+'</p><span class="st">'+esc(p.br||p.store||'')+'</span><b>'+m$(p.price)+'</b></div>'}).join(''):'<p class="tbn" style="grid-column:1/-1">'+t('No pieces in this category match the chosen style')+'</p>')+'</div>';
  return h}
 function paint(){var a=document.getElementById('tbl'),c=document.getElementById('tbr');if(!a||!c)return;var y=window.scrollY;a.innerHTML=side();c.innerHTML=grid();stage();window.scrollTo(0,y)}
 window.tbBuilder=function(){setTimeout(function(){paint()},0);return '<div class="tb" id="tbx"><div class="tbl" id="tbl"></div><div class="tbr" id="tbr"></div></div>'};
 window.tbManualBar=function(){return '<div class="tbman"><button type="button" class="btn g s" data-tb="tap">'+t('Tap-to-wear mode')+'</button></div>'};
-function put(id){var p=P[id];if(!p)return;var w=W(),s=slot(p);
- if(w[s]==id){delete w[s]}else{w[s]=id;if(s=='dress'){delete w.top;delete w.bottom}if(s=='top'||s=='bottom')delete w.dress;Z.pop=s}
- setW(w);paint()}
+var SN={t:0,prev:null};
+function snack(p,msg,sub){var e=document.getElementById('tbsn');if(!e){e=document.createElement('div');e.className='tbsn';e.id='tbsn';document.body.appendChild(e)}
+ e.innerHTML=(p&&img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+'<div class="tx"><b>'+esc(msg)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><button type="button" data-tb="undo">'+t('Undo')+'</button>';
+ void e.offsetWidth;e.classList.add('on');clearTimeout(SN.t);SN.t=setTimeout(function(){e.classList.remove('on')},4500)}
+function put(id){var p=P[id];if(!p)return;var w=W(),s=slot(p),old=w[s]&&w[s]!=id?P[w[s]]:null,msg,sub;SN.prev=S.d.it.slice();
+ if(w[s]==id){delete w[s];msg=(LG()=='th'?'ถอด ':'Took off ')+p.n}else{w[s]=id;if(s=='dress'){delete w.top;delete w.bottom}if(s=='top'||s=='bottom')delete w.dress;Z.pop=s;msg=(LG()=='th'?'ใส่ ':'Put on ')+p.n+(LG()=='th'?' แล้ว':'');if(old)sub=(LG()=='th'?'แทน ':'Instead of ')+old.n}
+ setW(w);paint();snack(p,msg,sub||((LG()=='th'?'รวมทั้งชุด ':'Outfit total ')+m$(totW(W()))))}
 function sheet(){var w=W(),ks=Object.keys(w);var old=document.getElementById('tbsh');if(old)old.remove();if(!ks.length)return;
  var d=document.createElement('div');d.className='tbsh';d.id='tbsh';
  d.innerHTML='<div class="shb"><h3>'+t('Pieces in this look')+'</h3><p class="hint">'+t('Buy piece by piece, no need to buy the whole outfit')+'</p>'+ks.map(function(s){var p=P[w[s]];return '<div class="row">'+(img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+'<div class="i"><b>'+esc(p.n)+'</b><span>'+esc(p.store||p.br||'')+' · '+t(p.cat)+'</span></div><span class="pr">'+m$(p.price)+'</span><a href="#/product/'+esc(p.id)+'">'+t('View / buy')+'</a></div>'}).join('')+'<div class="shf"><span>'+t('Total')+' <b>'+m$(totW(w))+'</b></span><button class="btn g" data-tb="shx">'+t('Close')+'</button></div></div>';
@@ -4187,10 +4196,11 @@ function rnd(){var best=null,b=Z.bud;
   w.shoes=pick('shoes');if(Math.random()<.5)w.bag=pick('bag');if(Math.random()<.3)w.hat=pick('hat');
   Object.keys(w).forEach(function(k){if(!w[k])delete w[k]});var T=totW(w);
   if(!best||T<best.T)best={w:w,T:T};if(!b||T<=b){best={w:w,T:T};break}}
- Z.pop='shoes';setW(best.w);paint();if(b&&best.T>b)toast(t('Could not find an outfit within budget. Try a bigger budget'))}
+ SN.prev=S.d.it.slice();Z.pop='shoes';setW(best.w);paint();snack(null,LG()=='th'?'สุ่มชุดใหม่แล้ว':'New random outfit',(LG()=='th'?'รวมทั้งชุด ':'Outfit total ')+m$(best.T));if(b&&best.T>b)toast(t('Could not find an outfit within budget. Try a bigger budget'))}
 document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-tb]');if(!el)return;var a=el.getAttribute('data-tb'),v=el.getAttribute('data-v');
  if(a=='put')put(v);
- else if(a=='rm'){var w=W();delete w[el.getAttribute('data-s')];setW(w);paint();if(document.getElementById('tbsh'))sheet()}
+ else if(a=='rm'){var w=W(),rp=P[w[el.getAttribute('data-s')]];SN.prev=S.d.it.slice();delete w[el.getAttribute('data-s')];setW(w);paint();if(document.getElementById('tbsh'))sheet();if(rp)snack(rp,(LG()=='th'?'ถอด ':'Took off ')+rp.n)}
+ else if(a=='undo'){if(SN.prev){S.d.it=SN.prev;SN.prev=null;save();paint()}var sn=document.getElementById('tbsn');if(sn)sn.classList.remove('on')}
  else if(a=='tab'){Z.tab=v;Z.sub='all';paint()}
  else if(a=='sub'){Z.sub=v;paint()}
  else if(a=='sty'){Z.sty=v;paint()}
@@ -4198,7 +4208,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
  else if(a=='sheet')sheet();
  else if(a=='shx'){var s=document.getElementById('tbsh');if(s)s.remove()}
  else if(a=='rnd')rnd();
- else if(a=='clr'){S.d.it=[];save();paint()}
+ else if(a=='clr'){if(!S.d.it.length)return;SN.prev=S.d.it.slice();S.d.it=[];save();paint();snack(null,LG()=='th'?'ล้างชุดแล้ว':'Outfit cleared')}
  else if(a=='man'){S.bman=1;render()}
  else if(a=='tap'){S.bman=0;render()}});
 document.addEventListener('click',function(e){if(e.target&&e.target.id=='tbsh')e.target.remove()});
