@@ -4139,12 +4139,12 @@ function layout(w,SW,SH){var g=function(s){if(!w[s])return null;var p=P[w[s]],r=
  if(B){R.bottom={x:-B.w/2+3,y:waist,w:B.w,h:B.h,z:3};low=waist+B.h}else low=main?mh:0;
  if(Sh){var long=B&&B.h>80,sy=low+(long?3:16);R.shoes={x:-Sh.w/2+(long?B.w*0.32:6),y:sy-(long?Sh.h*0.55:0),w:Sh.w,h:Sh.h,z:5}}
  var wide=Math.max(T?T.w:0,B?B.w:0,O&&!T?O.w:0,20);
- if(BG)R.bag={x:wide/2-12,y:waist-2,w:BG.w,h:BG.h,z:6};
+ if(BG)R.bag={x:wide/2+2,y:Math.max(waist-6,0),w:BG.w,h:BG.h,z:1};
  if(HT)R.hat={x:-(T?T.w:30)/2-HT.w*0.55,y:-HT.h*0.45,w:HT.w,h:HT.h,z:6};
  if(A){if(/necklace|chain/.test(A.n)&&main)R.acc={x:-A.w/2,y:2,w:A.w,h:A.h,z:7};else if(/sock/.test(A.n)&&R.shoes)R.acc={x:R.shoes.x+R.shoes.w-4,y:R.shoes.y-A.h+6,w:A.w,h:A.h,z:4};else R.acc={x:-wide/2-A.w+4,y:-2,w:A.w,h:A.h,z:7}}
  var v=Object.keys(R).map(function(k){return R[k]});if(!v.length)return R;
  var x0=Math.min.apply(0,v.map(function(r){return r.x})),x1=Math.max.apply(0,v.map(function(r){return r.x+r.w})),y0=Math.min.apply(0,v.map(function(r){return r.y})),y1=Math.max.apply(0,v.map(function(r){return r.y+r.h}));
- var k=Math.min(SW*0.9/(x1-x0),SH*0.9/(y1-y0),SH*0.62/45),ox=(SW-(x1-x0)*k)/2-x0*k,oy=(SH-(y1-y0)*k)/2-y0*k;
+ var k=Math.min(SW*0.9/(x1-x0),SH*0.9/(y1-y0),SH*0.92/150),ox=(SW-(x1-x0)*k)/2-x0*k,oy=(SH-(y1-y0)*k)/2-y0*k;
  v.forEach(function(r){r.x=Math.round(ox+r.x*k);r.y=Math.round(oy+r.y*k);r.w=Math.round(r.w*k);r.h=Math.round(r.h*k)});return R}
 function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),ks=Object.keys(w);
  if(!ks.length){el.innerHTML='<div class="tbe">'+t('Tap any piece below to put it on')+'</div>';return}
