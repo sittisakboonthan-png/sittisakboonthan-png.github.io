@@ -4064,7 +4064,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 .tb .tbi b{display:block;margin:1px 2px 0;font-size:12px}
 .tb .tbi.on{border-color:#ff4f8b}
 .tb .tbi .tbck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#ff4f8b;color:#fff;font-size:13px;display:none;align-items:center;justify-content:center}.tb .tbi.on .tbck{display:flex}
-.tb .tbi .tbtg{position:absolute;left:10px;top:10px;font-size:9.5px;color:#fff;border-radius:6px;padding:1px 6px;display:none}
+.tb .tbi .tbtg{position:absolute;left:10px;top:10px;font-size:9.5px!important;line-height:1.5;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;color:#fff;border-radius:6px;padding:1px 6px;display:none}
 .tb .tbi.over{opacity:.45}.tb .tbi.over .tbtg.tbob{display:block;background:#e5484d}
 .tb .tbi.mat .tbtg.tbmt{display:block;background:#2bb673}.tb .tbi.over .tbtg.tbmt{display:none}
 .tb .tbn{font-size:11px;color:#a19aa8;text-align:center;padding:16px}
@@ -4085,7 +4085,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จัดเอง (ลากวาง)','Tap-to-wear mode':'โหมดแตะเลือก','Tap any piece below to put it on':'แตะเสื้อผ้าด้านล่าง เพื่อใส่ลงชุด',
 'Outfit total':'รวมทั้งชุด','See the pieces in this look':'ดูสินค้าในลุคนี้','Random':'สุ่มชุด','Clear':'ล้าง','Share':'แชร์',
 'All':'ทั้งหมด','Tops':'เสื้อ','Pants & skirts':'กางเกง/กระโปรง','Dresses':'เดรส','Outerwear':'เสื้อคลุม','Shoes':'รองเท้า','Bags':'กระเป๋า','Hats':'หมวก','Extras':'ของแต่ง',
-'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้',
+'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้','Matches':'เข้ากับชุดนี้',
 'Pieces in this look':'สินค้าในลุคนี้','Buy piece by piece, no need to buy the whole outfit':'ซื้อทีละชิ้นได้ ไม่ต้องซื้อทั้งชุด','View / buy':'ดู / ซื้อ','Close':'ปิด',
 'No pieces in this category match the chosen style':'ไม่มีสินค้าในหมวดนี้ที่ตรงกับสไตล์ที่เลือก','Could not find an outfit within budget. Try a bigger budget':'หาชุดที่อยู่ในงบไม่เจอ ลองเพิ่มงบดูนะ',
 'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
@@ -4168,7 +4168,7 @@ function grid(){var w=W(),on={},ds=domStyle(w),b=Z.bud;Object.keys(w).forEach(fu
  h+='<div class="tbf"><span class="lb">'+t('Outfit budget')+'</span>'+BUDS.map(function(v){return '<span class="tbc'+(v==b?' on':'')+'" data-tb="bud" data-v="'+v+'">'+(v?(LG()=='th'?'ไม่เกิน ':'Up to ')+m$(v):t('No limit'))+'</span>'}).join('')+'</div>';
  if(cats.length>1)h+='<div class="tbf">'+['all'].concat(cats).map(function(c){return '<span class="tbc'+(c==Z.sub?' on':'')+'" data-tb="sub" data-v="'+esc(c)+'">'+(c=='all'?t('All'):t(c))+'</span>'}).join('')+'</div>';
  h+='<div class="tbg">'+(show.length?show.map(function(p){var isOn=!!on[p.id],ov=b&&!isOn&&cost(w,p)>b,mt=ds&&!isOn&&stylesOf(p).indexOf(ds)>-1;
-  return '<div class="tbi'+(isOn?' on':'')+(ov?' over':'')+(mt?' mat':'')+'" data-tb="put" data-v="'+esc(p.id)+'"><span class="tbck">✓</span><span class="tbtg tbob">'+t('Over budget')+'</span><span class="tbtg tbmt">'+t('Goes with this outfit')+'</span><div class="ph">'+thumb(p)+'</div><p>'+esc(p.n)+'</p><span class="st">'+esc(p.br||p.store||'')+'</span><b>'+m$(p.price)+'</b></div>'}).join(''):'<p class="tbn" style="grid-column:1/-1">'+t('No pieces in this category match the chosen style')+'</p>')+'</div>';
+  return '<div class="tbi'+(isOn?' on':'')+(ov?' over':'')+(mt?' mat':'')+'" data-tb="put" data-v="'+esc(p.id)+'"><span class="tbck">✓</span><span class="tbtg tbob">'+t('Over budget')+'</span><span class="tbtg tbmt">'+t('Matches')+'</span><div class="ph">'+thumb(p)+'</div><p>'+esc(p.n)+'</p><span class="st">'+esc(p.br||p.store||'')+'</span><b>'+m$(p.price)+'</b></div>'}).join(''):'<p class="tbn" style="grid-column:1/-1">'+t('No pieces in this category match the chosen style')+'</p>')+'</div>';
  return h}
 function paint(){var a=document.getElementById('tbl'),c=document.getElementById('tbr');if(!a||!c)return;var y=window.scrollY;a.innerHTML=side();c.innerHTML=grid();stage();window.scrollTo(0,y)}
 window.tbBuilder=function(){setTimeout(function(){paint()},0);return '<div class="tb" id="tbx"><div class="tbl" id="tbl"></div><div class="tbr" id="tbr"></div></div>'};
