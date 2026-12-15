@@ -4116,11 +4116,11 @@ function realSize(p){var c=(p.cat||'').toLowerCase(),n=((p.sub||'')+' '+(p.n||''
  if(/hoodie/.test(c+n))return {h:/oversize/.test(n)?75:68};if(/cardigan/.test(n))return {h:56};if(/sweater|knit/.test(c+n))return {h:63};
  if(/shirt/.test(c)&&!/t-shirt/.test(c))return {h:/oversize/.test(n)?80:72};
  return {h:/oversize/.test(n)?75:64}}
-function img(p){return p.cutout||p.image||''}
+function img(p){return p.cut||p.cutout||p.image||''}
 function ar(p){var u=img(p);if(!u)return 1;if(Z.ar[u])return Z.ar[u];var im=new Image();im.onload=function(){Z.ar[u]=im.naturalWidth/im.naturalHeight||1;if(document.getElementById('tbs'))stage()};im.src=sbImg(u);return 0.85}
 function W(){var w={};(S.d.it||[]).forEach(function(id){var p=P[id];if(p)w[slot(p)]=id});if(w.dress){delete w.top;delete w.bottom}return w}
 function setW(w){var o=['hat','outer','top','dress','bottom','shoes','bag','acc'];S.d.it=o.filter(function(k){return w[k]}).map(function(k){return w[k]});save()}
-function list(){return Object.keys(P).map(function(i){return P[i]}).filter(function(p){return p&&p.available!==false&&!p.unlisted})}
+function list(){return Object.keys(P).map(function(i){return P[i]}).filter(function(p){return p&&p.available!==false&&!p.unlisted&&!p.unl})}
 function stylesOf(p){return p.styles||[p.st]}
 function domStyle(w){var c={},b=null,n=0;Object.keys(w).forEach(function(k){stylesOf(P[w[k]]).forEach(function(s){c[s]=(c[s]||0)+1})});for(var s in c)if(c[s]>n){b=s;n=c[s]}return b}
 function totW(w){return Object.keys(w).reduce(function(a,k){return a+P[w[k]].price},0)}
@@ -4146,7 +4146,7 @@ function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),k
  var L=layout(w,el.clientWidth||360,el.clientHeight||300),lim={top:5,dress:3,outer:7,bottom:3,shoes:10,bag:12,hat:12,acc:14};
  el.innerHTML=ks.map(function(s){var p=P[w[s]],q=L[s];if(!q)return '';var rot=((hs(p.id)*2-1)*(lim[s]||6)).toFixed(1);var u=img(p);
   return u?'<img src="'+esc(sbImg(u))+'" class="'+(s==Z.pop?'pop':'')+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+q.w+'px;height:'+q.h+'px;z-index:'+q.z+';transform:rotate('+rot+'deg)" data-tb="rm" data-s="'+s+'" alt="'+esc(p.n)+'" title="'+esc(t('Tap a piece on the outfit to take it off'))+'">':''}).join('');Z.pop=null}
-function thumb(p){var u=img(p);return u?'<img src="'+esc(sbImg(u))+'" alt="" loading="lazy"'+(p.cutout?'':' class="cv"')+'>':''}
+function thumb(p){var u=img(p);return u?'<img src="'+esc(sbImg(u))+'" alt="" loading="lazy"'+((p.cut||p.cutout)?'':' class="cv"')+'>':''}
 function rep(sl){var l=list().filter(function(p){return slot(p)==sl&&img(p)});return l[1]||l[0]}
 function side(){var w=W(),ks=Object.keys(w),T=totW(w),b=Z.bud;
  var h='<div class="tbh"><input id="nm" value="'+esc(S.d.name||'My look')+'" aria-label="Outfit name"><button type="button" data-tb="man">'+t('Arrange myself')+'</button></div>';
