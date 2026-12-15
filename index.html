@@ -4017,6 +4017,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 <style>
 .tb{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:76px 0 60px}
 .tb .tbl,.tb .tbr{min-width:0}
+@media(min-width:820px){.tb .tbl{max-height:calc(100vh - 96px);overflow-y:auto;scrollbar-width:thin}}
 @media(min-width:820px){.tb{grid-template-columns:420px minmax(0,1fr);gap:22px;padding:84px 20px 60px}.tb .tbtop{position:sticky;top:70px;z-index:4;background:var(--bg,#f1f2f6);padding-bottom:4px}.tb .tbl{position:sticky;top:84px;align-self:start;border-radius:22px;box-shadow:0 6px 24px rgba(20,20,40,.06)}}
 .tb .tbl{background:#fff;position:sticky;top:70px;z-index:5;border-bottom:1px solid #e6e6ee;border-radius:0 0 18px 18px}
 @media(min-width:820px){.tb .tbl{border-bottom:0}}
@@ -4087,6 +4088,17 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',a
 .tbsn img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
 .tbsn .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}.tbsn .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbsn .tx small{color:#bbb;font-size:12px}
 .tbsn button{flex:none;border:0;border-radius:999px;background:#ff4f8b;color:#fff;font:700 14px inherit;font-family:inherit;padding:11px 18px;cursor:pointer}
+.lkc.lked{background:#f3d9df url(/assets/rug_pink.webp) center/cover!important}
+body.tbrw .lkc.lked{background:#eeebe6 url(/assets/rug_white.webp) center/cover!important}
+.lkc.lked .lki img{filter:drop-shadow(0 1px 2px rgba(40,30,20,.22)) drop-shadow(0 9px 14px rgba(40,30,20,.2))}
+.tb .tbrows{padding:0 14px 10px}
+.tb .tbrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eee;border-radius:14px;padding:7px 8px;margin-bottom:7px}
+.tb .tbrow img{width:46px;height:46px;object-fit:contain;background:#f6f6f9;border-radius:10px;flex:none}
+.tb .tbrow .i{flex:1;min-width:0}.tb .tbrow .i b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb .tbrow .i span{font-size:11px;color:#8a8a96}.tb .tbrow .i em{font-style:normal;font-weight:700;font-size:12.5px;display:block}
+.tb .tbrow .ac{display:flex;gap:5px;flex:none}.tb .tbrow .ac a,.tb .tbrow .ac button{font:600 11.5px inherit;font-family:inherit;border-radius:999px;padding:6px 10px;cursor:pointer;text-decoration:none;border:1.5px solid #121212;background:#fff;color:#121212}
+.tb .tbrow .ac .rmv{border-color:#f3b3c4;color:#d6336c}.tb .tbrow .ac a{padding:6px 9px}
+.tb .tbl .tbrows{display:none}@media(min-width:820px){.tb .tbl .tbrows{display:block}.tb .tbr .tbrows{display:none}.tb .tbw{display:none!important}}
+.tb .tbr .tbrows{padding-top:12px}.tb .tbr .tbrows:empty{display:none}
 .tbman{display:flex;justify-content:flex-end;margin:-6px 0 10px}
 </style>
 <script>
@@ -4097,7 +4109,7 @@ var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จ
 'Style':'สไตล์','All styles':'ทุกสไตล์','Outfit budget':'งบทั้งชุด','No limit':'ไม่จำกัด','Over budget':'เกินงบ','Goes with this outfit':'เข้ากับชุดนี้','Matches':'เข้ากับชุดนี้',
 'Pieces in this look':'สินค้าในลุคนี้','Buy piece by piece, no need to buy the whole outfit':'ซื้อทีละชิ้นได้ ไม่ต้องซื้อทั้งชุด','View / buy':'ดู / ซื้อ','Close':'ปิด',
 'No pieces in this category match the chosen style':'ไม่มีสินค้าในหมวดนี้ที่ตรงกับสไตล์ที่เลือก','Could not find an outfit within budget. Try a bigger budget':'หาชุดที่อยู่ในงบไม่เจอ ลองเพิ่มงบดูนะ',
-'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Undo':'ยกเลิก','Pink rug':'พรมชมพู','White rug':'พรมขาว','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
+'Pick some pieces first':'เลือกเสื้อผ้าก่อนนะ','Undo':'ยกเลิก','Tap a new piece to swap it in':'แตะชิ้นใหม่เพื่อเปลี่ยนแทน','Pink rug':'พรมชมพู','White rug':'พรมขาว','Tap a piece on the outfit to take it off':'แตะชิ้นในชุดเพื่อถอดออก'};
 for(var k in TBX)if(window.TX&&!TX[k])TX[k]=TBX[k];
 function t(s){return window.tx?tx(s):s}
 var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
@@ -4159,13 +4171,14 @@ function stage(){var el=document.getElementById('tbs');if(!el)return;var w=W(),k
   return u?'<img src="'+esc(sbImg(u))+'" class="'+(s==Z.pop?'pop':'')+'" style="left:'+q.x+'px;top:'+q.y+'px;width:'+q.w+'px;height:'+q.h+'px;z-index:'+q.z+';transform:rotate('+rot+'deg)" data-tb="rm" data-s="'+s+'" alt="'+esc(p.n)+'" title="'+esc(t('Tap a piece on the outfit to take it off'))+'">':''}).join('')+rugBtns();Z.pop=null}
 function thumb(p){var u=img(p);return u?'<img src="'+esc(sbImg(u))+'" alt="" loading="lazy"'+((p.cut||p.cutout)?'':' class="cv"')+'>':''}
 function rep(sl){var l=list().filter(function(p){return slot(p)==sl&&img(p)});return l[1]||l[0]}
+function rows(){var w=W(),ks=Object.keys(w);if(!ks.length)return '';return '<div class="tbrows">'+ks.map(function(k){var p=P[w[k]];return '<div class="tbrow">'+(img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+'<div class="i"><b>'+esc(p.n)+'</b><span>'+esc(p.store||p.br||'')+' · '+t(p.cat)+'</span><em>'+m$(p.price)+'</em></div><div class="ac"><a href="#/product/'+esc(p.id)+'" aria-label="'+esc(t('View product'))+'">↗</a><button type="button" data-tb="chg" data-v="'+k+'">'+t('Change')+'</button><button type="button" class="rmv" data-tb="rm" data-s="'+k+'">'+t('Remove')+'</button></div></div>'}).join('')+'</div>'}
 function side(){var w=W(),ks=Object.keys(w),T=totW(w),b=Z.bud;
  var h='<div class="tbh"><input id="nm" value="'+esc(S.d.name||'My look')+'" aria-label="Outfit name"><button type="button" data-tb="man">'+t('Arrange myself')+'</button></div>';
  h+='<div class="tbs" id="tbs"></div>';
  h+='<div class="tbw">'+ks.map(function(s){var p=P[w[s]];return '<span data-tb="rm" data-s="'+s+'">'+(img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+esc(p.n)+'<i>✕</i></span>'}).join('')+'</div>';
  h+='<div class="tbb"><div class="tbt"><small>'+t('Outfit total')+'</small><b>'+m$(T)+'</b></div><button class="btn" data-a="saveo">'+t(S.d.id?'Save Changes':'Save Outfit')+'</button></div>';
  if(b)h+='<div class="tbbud'+(T>b?' over':'')+'"><div class="tr"><div class="fl" style="width:'+Math.min(100,T/b*100)+'%"></div></div><small>'+(T>b?t('Over budget')+' '+m$(T-b):(LG()=='th'?'งบ '+m$(b)+' · เหลือ '+m$(b-T):'Budget '+m$(b)+' · '+m$(b-T)+' left'))+'</small></div>';
- h+='<div class="tbr2"><button class="btn tbpk" data-tb="sheet"'+(ks.length?'':' disabled')+'>'+t('See the pieces in this look')+(ks.length?' ('+ks.length+')':'')+'</button>'+(ks.length?'<button class="btn g" data-a="sl_link" data-id="'+esc(JSON.stringify({it:S.d.it,n:S.d.name||''}))+'">'+t('Share')+'</button>':'')+'<button class="btn g" data-tb="rnd">'+t('Random')+'</button><button class="btn g" data-tb="clr">'+t('Clear')+'</button></div>';
+ h+='<div class="tbr2"><button class="btn tbpk" data-tb="sheet"'+(ks.length?'':' disabled')+'>'+t('See the pieces in this look')+(ks.length?' ('+ks.length+')':'')+'</button>'+(ks.length?'<button class="btn g" data-a="sl_link" data-id="'+esc(JSON.stringify({it:S.d.it,n:S.d.name||''}))+'">'+t('Share')+'</button>':'')+'<button class="btn g" data-tb="rnd">'+t('Random')+'</button><button class="btn g" data-tb="clr">'+t('Clear')+'</button></div>'+rows();
  return h}
 function grid(){var w=W(),on={},ds=domStyle(w),b=Z.bud;Object.keys(w).forEach(function(k){on[w[k]]=1});
  var ORD=TABS.map(function(x){return x[0]}),L=list().filter(function(p){return Z.tab=='all'||slot(p)==Z.tab});
@@ -4173,7 +4186,7 @@ function grid(){var w=W(),on={},ds=domStyle(w),b=Z.bud;Object.keys(w).forEach(fu
  var cats=[];if(Z.tab!='all')L.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
  var show=L.filter(function(p){return (Z.sub=='all'||p.cat==Z.sub)&&(Z.sty=='all'||stylesOf(p).indexOf(Z.sty)>-1)});
  if(ds&&Z.tab!='all')show.sort(function(a,c){return (stylesOf(c).indexOf(ds)>-1)-(stylesOf(a).indexOf(ds)>-1)});
- var h='<div class="tbtop"><div class="tbtabs">'+TABS.map(function(x){var k=x[0];if(k=='all')return '<div class="tbtab'+(Z.tab=='all'?' on':'')+'" data-tb="tab" data-v="all"><span class="ic mix">'+['top','bottom','shoes','bag'].map(function(s){var r=rep(s);return r?'<img src="'+esc(sbImg(img(r)))+'" alt="">':''}).join('')+'</span>'+t(x[1])+'</div>';
+ var h=rows()+'<div class="tbtop"><div class="tbtabs">'+TABS.map(function(x){var k=x[0];if(k=='all')return '<div class="tbtab'+(Z.tab=='all'?' on':'')+'" data-tb="tab" data-v="all"><span class="ic mix">'+['top','bottom','shoes','bag'].map(function(s){var r=rep(s);return r?'<img src="'+esc(sbImg(img(r)))+'" alt="">':''}).join('')+'</span>'+t(x[1])+'</div>';
   var r=w[k]?P[w[k]]:rep(k);if(!list().some(function(p){return slot(p)==k}))return '';return '<div class="tbtab'+(k==Z.tab?' on':'')+(w[k]?' has':'')+'" data-tb="tab" data-v="'+k+'"><span class="dot"></span><span class="ic">'+(r&&img(r)?'<img src="'+esc(sbImg(img(r)))+'" alt="">':'')+'</span>'+t(x[1])+'</div>'}).join('')+'</div>';
  h+='<div class="tbf"><span class="lb">'+t('Style')+'</span>'+['all'].concat(STYS).map(function(s){return '<span class="tbc'+(s==Z.sty?' on':'')+'" data-tb="sty" data-v="'+s+'">'+(s=='all'?t('All styles'):s)+'</span>'}).join('')+'</div>';
  h+='<div class="tbf"><span class="lb">'+t('Outfit budget')+'</span>'+BUDS.map(function(v){return '<span class="tbc'+(v==b?' on':'')+'" data-tb="bud" data-v="'+v+'">'+(v?(LG()=='th'?'ไม่เกิน ':'Up to ')+m$(v):t('No limit'))+'</span>'}).join('')+'</div>';
@@ -4208,10 +4221,11 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
  else if(a=='rm'){var w=W(),rp=P[w[el.getAttribute('data-s')]];SN.prev=S.d.it.slice();delete w[el.getAttribute('data-s')];setW(w);paint();if(document.getElementById('tbsh'))sheet();if(rp)snack(rp,(LG()=='th'?'ถอด ':'Took off ')+rp.n)}
  else if(a=='undo'){if(SN.prev){S.d.it=SN.prev;SN.prev=null;save();paint()}var sn=document.getElementById('tbsn');if(sn)sn.classList.remove('on')}
  else if(a=='tab'){Z.tab=v;Z.sub='all';paint()}
+ else if(a=='chg'){Z.tab=v;Z.sub='all';paint();var tt=document.querySelector('.tb .tbtabs');if(tt)tt.scrollIntoView({behavior:'smooth',block:'start'});toast(t('Tap a new piece to swap it in'))}
  else if(a=='sub'){Z.sub=v;paint()}
  else if(a=='sty'){Z.sty=v;paint()}
  else if(a=='bud'){Z.bud=+v;paint()}
- else if(a=='rug'){try{localStorage.setItem('tb_rug',v)}catch(x){}stage()}
+ else if(a=='rug'){try{localStorage.setItem('tb_rug',v)}catch(x){}document.body.classList.toggle('tbrw',v=='white');stage()}
  else if(a=='sheet')sheet();
  else if(a=='shx'){var s=document.getElementById('tbsh');if(s)s.remove()}
  else if(a=='rnd')rnd();
@@ -4223,6 +4237,7 @@ document.addEventListener('keydown',function(e){if(e.key=='Escape'){var s=docume
 window.addEventListener('hashchange',function(){var s=document.getElementById('tbsh');if(s)s.remove()});
 document.addEventListener('input',function(e){if(e.target&&e.target.id=='nm'&&document.getElementById('tbx')){S.d.name=e.target.value;save()}});
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(stage,150)});
+document.body.classList.toggle('tbrw',rug()=='white');
 if(/^#\/builder/.test(location.hash)&&window.render)render();
 })();
 </script>
