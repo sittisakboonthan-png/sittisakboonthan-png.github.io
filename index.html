@@ -2071,11 +2071,11 @@ return '<div class="it" style="gap:12px;align-items:'+(edit?'flex-start':'center
 function shTotals(groups){var items=0,ship=0,fee=0;groups.forEach(function(g){var sub=0,f=0;g.lines.forEach(function(x){if(x.ok){var p=P[x.l.id],u=szP(p,x.l.size,x.l.color||''),b0=window.bfBase?bfBase(p,x.l.size,x.l.color||''):u;sub+=u*x.l.qty;f+=Math.max(0,u-b0)*x.l.qty}});if(sub>0){items+=sub;fee+=f;ship+=+(g.store&&g.store.shipping_fee||0)}});return {items:items,ship:ship,fee:fee,all:items+ship}}
 function shFeeNote(t){return t.fee>0?'<p class="mu" style="margin:2px 0 0;font-size:13px">'+esc(tx('Item prices include the STYLE PLAY service fee')+' '+bfPct()+'% ('+tx('total')+' ')+m$(t.fee)+'). '+esc(tx('The shop gets its full price.'))+'</p>':''}
 function shRow(a,b,big){return '<div style="display:flex;justify-content:space-between;gap:10px'+(big?';font-size:1.15em;margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)':'')+'"><span>'+esc(tx(a))+'</span><b>'+b+'</b></div>'}
-function shSumRows(t){return (t.fee>0?shRow('Items (shop prices)',m$(t.items-t.fee))+shRow('STYLE PLAY service fee '+bfPct()+'%',m$(t.fee)):shRow('Items',m$(t.items)))+shRow('Shipping',m$(t.ship))+shRow('Total to pay',m$(t.all),1)
-+(t.fee>0?'<p class="mu" style="margin:6px 0 0;font-size:13px">'+esc(tx('You transfer this total to the shop by PromptPay. It already includes the service fee, so there is nothing else to pay. The shop keeps its full price and passes the service fee on to STYLE PLAY.'))+'</p>':'')}
+function shSumRows(t){var mn=pmShops();return (t.fee>0?shRow('Items (shop prices)',m$(t.items-t.fee))+shRow('STYLE PLAY service fee '+bfPct()+'%',m$(t.fee)):shRow('Items',m$(t.items)))+shRow('Shipping',m$(t.ship))+shRow('Total to pay',m$(t.all),1)
++(t.fee>0?'<p class="mu" style="margin:6px 0 0;font-size:13px">'+esc(mn>1?pmT('This total is split into '+mn+' transfers, one per shop. It already includes the service fee, so there is nothing else to pay.','ยอดรวมนี้แบ่งโอน '+mn+' ครั้ง ร้านละ 1 ครั้ง รวมค่าบริการแล้ว ไม่มีค่าใช้จ่ายอื่นเพิ่ม'):tx('You transfer this total to the shop by PromptPay. It already includes the service fee, so there is nothing else to pay. The shop keeps its full price and passes the service fee on to STYLE PLAY.'))+'</p>':'')}
 function shCart(){if(!shOn())return home();var gs=shGroups();if(!gs.length)return svFrame('Cart','','<div class="cd" style="padding:22px;text-align:center"><p>Your cart is empty.</p><a class="btn" href="#/discover" style="margin-top:12px">Discover products</a></div>');
 var t=shTotals(gs),bad=gs.some(function(g){return g.lines.some(function(x){return !x.ok})});
-return svFrame('Cart','Each shop is paid separately, directly by PromptPay.',gs.map(function(g){var sub=0;g.lines.forEach(function(x){if(x.ok)sub+=szP(P[x.l.id],x.l.size,x.l.color||'')*x.l.qty});
+return svFrame('Cart',pmShops()>1?'':'Each shop is paid separately, directly by PromptPay.',pmNote()+gs.map(function(g){var sub=0;g.lines.forEach(function(x){if(x.ok)sub+=szP(P[x.l.id],x.l.size,x.l.color||'')*x.l.qty});
 return '<div class="cd" style="padding:6px 16px 12px;margin-bottom:14px"><p style="margin:12px 0 4px"><b>'+(g.store?esc(g.store.name):'Unavailable shop')+'</b></p>'+g.lines.map(function(x){return shLineHtml(x,true)}).join('')+(sub?'<p class="mu" style="text-align:right;margin-top:8px">'+esc(tx('Transfer to this shop'))+' '+m$(sub+(+g.store.shipping_fee||0))+' ('+esc(tx('incl. service fee and shipping'))+')</p>':'')+'</div>'}).join('')
 +'<div class="cd" style="padding:14px 16px">'+shSumRows(t)
 +(bad?'<p class="mu" style="margin-top:8px">Fix or remove the items marked in red to continue.</p>':'')+'<a class="btn" href="#/checkout" style="margin-top:12px;width:100%;justify-content:center'+(bad||!t.items?';pointer-events:none;opacity:.5" aria-disabled="true':'')+'">Checkout</a></div>')}
@@ -2085,7 +2085,7 @@ function shAddr(){if(!SH.addr&&window.abDefaultShip&&!SH.abSel){var dd=abDefault
 function shCheckout(){var g=shGate('Checkout');if(g)return g;var gs=shGroups().filter(function(x){return x.lines.some(function(y){return y.ok})});if(!gs.length)return shCart();
 var a=shAddr(),t=shTotals(gs);
 return svFrame('Checkout','',
-'<div class="cd" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 8px">Deliver to</h3>'+(window.abPick?abPick():'')+SH_AF.map(function(f){var k='ad.'+f[0],b=SH.bad[k];return '<label class="fl'+(b?' vbad':'')+'" data-f="'+k+'"><span class="mu">'+f[1]+'</span><input class="in" id="sh-'+f[0]+'" type="'+f[2]+'" maxlength="'+f[3]+'" autocomplete="'+({name:'name',phone:'tel',address:'street-address',district:'address-level3',province:'address-level1',postcode:'postal-code'})[f[0]]+'" value="'+esc(a[f[0]]||'')+'"'+(b?' aria-invalid="true"':'')+'>'+(b?'<span class="vfe" role="alert">'+esc(b)+'</span>':'')+'</label>'}).join('')
+pmNote()+'<div class="cd" style="padding:16px;margin-bottom:14px"><h3 style="margin:0 0 8px">Deliver to</h3>'+(window.abPick?abPick():'')+SH_AF.map(function(f){var k='ad.'+f[0],b=SH.bad[k];return '<label class="fl'+(b?' vbad':'')+'" data-f="'+k+'"><span class="mu">'+f[1]+'</span><input class="in" id="sh-'+f[0]+'" type="'+f[2]+'" maxlength="'+f[3]+'" autocomplete="'+({name:'name',phone:'tel',address:'street-address',district:'address-level3',province:'address-level1',postcode:'postal-code'})[f[0]]+'" value="'+esc(a[f[0]]||'')+'"'+(b?' aria-invalid="true"':'')+'>'+(b?'<span class="vfe" role="alert">'+esc(b)+'</span>':'')+'</label>'}).join('')
 +(window.abSaveBox?abSaveBox():'')+'<label class="fl"><span class="mu">Note to the shop (optional)</span><input class="in" id="sh-note" maxlength="500" value="'+esc(SH.note||'')+'"></label></div>'
 +gs.map(function(g){return '<div class="cd" style="padding:6px 16px 12px;margin-bottom:14px"><p style="margin:12px 0 4px"><b>'+esc(g.store.name)+'</b></p>'+g.lines.filter(function(x){return x.ok}).map(function(x){return shLineHtml(x,false)}).join('')+'</div>'}).join('')
 +'<div class="cd" style="padding:14px 16px">'+shSumRows(t)
@@ -2103,13 +2103,13 @@ SH.cart=SH.cart.filter(function(l){return lines.indexOf(l)<0});shSave();SH.note=
 catch(e){SH.busy=false;var c=e&&e.fn;if(c=='bad_address')SH.bad['ad.address']=SH_FN.bad_address;if(c=='out_of_stock'&&window.sbCat)sbCat();SH.err=shMsg(e);render()}}
 // ---------- my orders ----------
 async function shLoadList(){SH.ol='loading';try{var ck=await svQ(AU.sb.from('checkouts').select('id,code,status,grand_total,created_at').eq('customer_id',AU.user.id).order('created_at',{ascending:false}).limit(50));
-if(ck.length){var os=await svQ(AU.sb.from('orders').select('id,checkout_id,store_id,status,pay_name,completed_at').in('checkout_id',ck.map(function(c){return c.id})));
+if(ck.length){var os=await svQ(AU.sb.from('orders').select('id,checkout_id,store_id,status,pay_name,completed_at,reject_reason,pay_by').in('checkout_id',ck.map(function(c){return c.id})));
 var it=os.length?await svQ(AU.sb.from('order_items').select('order_id,name,size,color,sku,qty,line_total').in('order_id',os.map(function(o){return o.id}))):[],byO={};it.forEach(function(i){(byO[i.order_id]=byO[i.order_id]||[]).push(i)});
 ck.forEach(function(c){c.orders=os.filter(function(o){return o.checkout_id==c.id});c.items=[];c.orders.forEach(function(o){(byO[o.id]||[]).forEach(function(i){c.items.push(i)})})})}
 SH.ol=ck;SH.olErr=''}catch(e){SH.ol=null;SH.olErr=shMsg(e)}render()}
 var SH_PAID={paid:1,partly_paid:1};
 function shOrdRow(c){var its=c.items||[],shops=[],first=its[0];(c.orders||[]).forEach(function(o){var n=shStoreName(o);if(shops.indexOf(n)<0)shops.push(n)});var done=(c.orders||[]).length&&c.orders.every(function(o){return o.status=='completed'});
-return '<a class="it" href="#/order/'+esc(c.id)+'" style="text-decoration:none;color:inherit;align-items:flex-start"><div class="i" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="mu">'+shDate(c.created_at)+' · '+esc(c.code)+'</span>'+shPill(done?'Completed':(SH_CST[c.status]||c.status))+'</div>'
+return '<a class="it" href="#/order/'+esc(c.id)+'" style="text-decoration:none;color:inherit;align-items:flex-start"><div class="i" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="mu">'+shDate(c.created_at)+' · '+esc(c.code)+'</span>'+(pmPill(c.orders)||shPill(done?'Completed':(SH_CST[c.status]||c.status)))+'</div>'
 +(first?'<b style="display:block;margin-top:4px">'+esc(first.name)+(window.vrOpt?vrOpt(first):(first.size?' · '+esc(first.size):''))+' × '+first.qty+'</b>'+(its.length>1?'<span class="mu">'+esc(tx('and')+' '+(its.length-1)+' '+tx('more'))+'</span><br>':''):'')
 +'<span class="mu">'+esc(shops.join(', '))+'</span><br><b>'+m$(c.grand_total)+'</b></div><span aria-hidden="true" style="padding-left:8px">›</span></a>'}
 function shOrdSum(L){var paid=L.filter(function(c){return SH_PAID[c.status]}),tot=paid.reduce(function(a,c){return a+(+c.grand_total||0)},0),n=paid.reduce(function(a,c){return a+(c.items||[]).reduce(function(b,i){return b+i.qty},0)},0);
@@ -2126,24 +2126,68 @@ async function shLoadCk(id){SH.ck={id:id,loading:true};try{var ck=await svQ(AU.s
 var os=await svQ(AU.sb.from('orders').select('*').eq('checkout_id',id).order('code',{ascending:true}));var its=os.length?await svQ(AU.sb.from('order_items').select('*').in('order_id',os.map(function(o){return o.id}))):[];
 var evs=os.length?await svQ(AU.sb.from('order_events').select('*').in('order_id',os.map(function(o){return o.id})).order('id',{ascending:true})):[];os.forEach(function(o){o.items=its.filter(function(i){return i.order_id==o.id});o.ev=evs.filter(function(e){return e.order_id==o.id})});SH.ck={id:id,c:ck[0],os:os};SH.ckErr=''}catch(e){SH.ck={id:id,err:shMsg(e)}}render()}
 function shStoreName(o){var s=SBC.stores&&SBC.stores[o.store_id];return s?s.name:(o.pay_name||'Shop')}
+// ---------- paying several shops, one at a time (PM) ----------
+var PM={cur:{},pick:{},sent:{},just:'',look:''};
+// the hourly clean-up has not cancelled it yet, but the time to pay is over: never show a QR for it
+function pmExp(o){return o.status=='pending_payment'&&!!o.pay_by&&new Date(o.pay_by)<new Date()}
+function pmDead(o){return o.status=='cancelled'||pmExp(o)}
+function pmT(en,th){return LG()=='th'?th:en}
+function pmShops(){return shGroups().filter(function(g){return g.store&&g.lines.some(function(x){return x.ok})}).length}
+function pmNote(){var n=pmShops();return n<2?'':'<div class="cd pmn"><b>'+pmT('Items from '+n+' shops: '+n+' transfers','มีของจาก '+n+' ร้าน ต้องโอน '+n+' ครั้ง')+'</b>'+pmT('You pay each shop directly. We take you through them one by one.','โอนเข้าแต่ละร้านโดยตรง เราจะพาไปทีละร้าน')+'</div>'}
+function pmLive(os){return (os||[]).filter(function(o){return !pmDead(o)})}
+function pmDue(os){return (os||[]).filter(function(o){return o.status=='pending_payment'&&!pmExp(o)})}
+function pmLate(o){if(!(pmExp(o)||(o.status=='cancelled'&&o.pay_by&&new Date(o.pay_by)<new Date())))return '';
+return '<p style="margin:10px 0 8px"><b>'+pmT('Time to pay is over. Please do not transfer for this order.','หมดเวลาโอนแล้ว กรุณาอย่าโอนเงินสำหรับร้านนี้')+'</b><br>'+pmT('Already transferred? Contact the shop with your slip. It can still confirm your payment.','ถ้าโอนไปแล้ว ส่งสลิปให้ร้านโดยตรง ร้านยังยืนยันเงินย้อนหลังได้')+'</p>'+(o.status=='cancelled'&&SBC.stores&&SBC.stores[o.store_id]?shContactBtns(SBC.stores[o.store_id]):'')}
+function pmDeadNote(l,dead){if(!l.length||!dead.length)return '';var n=dead.map(function(o){return esc(shStoreName(o))}).join(', ');return '<div class="cd pmn"><b>'+pmT('Cancelled: ','ยกเลิกแล้ว: ')+n+'</b>'+pmT('Your items from the other shops are not affected.','ของจากร้านอื่นไม่กระทบ ยังดำเนินการต่อตามปกติ')+'</div>'}
+// status of the whole order: never say "slip sent" while another shop is still unpaid
+function pmPill(os){var l=pmLive(os),d=pmDue(os);if(!l.length&&(os||[]).some(pmExp))return shPill('Expired');if(l.length<2||!d.length)return '';if(d.some(function(o){return o.reject_reason}))return shPill('Slip not accepted');
+return d.length==l.length?'':'<span class="sp2" style="background:#fff0b8">'+pmT('Slips sent: '+(l.length-d.length)+' of '+l.length+' shops','ส่งสลิปแล้ว '+(l.length-d.length)+' จาก '+l.length+' ร้าน')+'</span>'}
+function pmImg(i){var s=i&&i.image_path?svImgUrl('product-images',i.image_path):'';return '<span class="pmi">'+(s?'<img src="'+esc(s)+'" alt="" onerror="this.remove()">':esc(String(i&&i.name||'').slice(0,1)))+'</span>'}
+function pmAmt(o){return +o.items_total+(+o.shipping_fee)}
+function pmRail(os,cur){var d=pmDue(os).length;return '<div class="cd pmr"><div class="pmt"><b>'+pmT('Slips sent: '+(os.length-d)+' of '+os.length+' shops','ส่งสลิปแล้ว '+(os.length-d)+' จาก '+os.length+' ร้าน')+'</b>'+(d?'<span class="mu">'+pmT('Left to transfer ','เหลือโอน ')+m$(pmDue(os).reduce(function(a,o){return a+pmAmt(o)},0))+'</span>':'')+'</div><div class="pml">'
++os.map(function(o){var w=o.status=='pending_payment';return '<button type="button" class="pmh'+(w?'':' d')+(o.id==cur?' c':'')+(PM.just==o.id?' j':'')+'" data-a="sh_pmgo" data-id="'+esc(o.id)+'"'+(o.id==cur?' aria-current="step"':'')+'><span><svg viewBox="0 0 72 26" aria-hidden="true"><path d="M36 0v7M36 7 10 25h52z" fill="none" stroke="#0f1014" stroke-width="2.5"/></svg>'+pmImg(o.items[0])+'</span><b>'+esc(shStoreName(o))+'</b>'+esc(w&&o.reject_reason?tx('Slip not accepted'):w?pmT('To transfer','รอโอน'):tx(SH_OST[o.status]||o.status))+'</button>'}).join('')+'</div></div>'}
+function pmLook(os,j){var it=[];os.forEach(function(o){o.items.forEach(function(i){it.push(i)})});it=it.slice(0,4);var P4=[[8,9,-6],[46,20,5],[28,30,-2],[56,4,9]],one=it.length==1;
+return '<div class="pmk'+(j?' j':'')+'" id="pm-look">'+it.map(function(i,k){var p=one?[29,12,-3]:P4[k];return pmImg(i).replace('class="pmi"','class="pmi" style="--l:'+p[0]+'%;--t:'+p[1]+'%;--r:'+p[2]+'deg;--d:'+(.1+k*.28)+'s;--x:'+(k%2?320:-320)+'px;--y:'+(k>1?-260:120)+'px"')}).join('')+'<p>'+(os.length>1?pmT('Your look from '+os.length+' shops','ลุคของคุณ จาก '+os.length+' ร้าน'):pmT('Your new piece','ชิ้นใหม่ของคุณ'))+'</p></div>'}
+function pmOrders(c,os){var l=pmLive(os),d=pmDue(os),dead=os.filter(pmDead),h='';
+if(!l.length)return os.map(shOrderCard).join('');
+var bad=l.some(function(o){return o.status=='problem'||o.status=='refunded'});
+if(!d.length){var j=PM.look==c.id;if(j)setTimeout(function(){PM.look=PM.just='';pmTop()},0);
+h=(bad?'':pmLook(l,j))+(l.some(function(o){return o.status=='payment_review'})?'<div class="cd pmn"><b>'+(l.length>1?pmT('All slips sent','ส่งสลิปครบทุกร้านแล้ว'):pmT('Slip sent','ส่งสลิปแล้ว'))+'</b>'+pmT('Each shop checks its payment, then ships its own parcel.','แต่ละร้านจะเช็กเงินเข้า แล้วส่งของแยกกัน')+'</div>':'');
+return h+pmDeadNote(l,dead)+l.concat(dead).map(shOrderCard).join('')}
+if(l.length<2)return pmDeadNote(l,dead)+l.concat(dead).map(shOrderCard).join('');
+var o=l.filter(function(x){return x.id==PM.cur[c.id]})[0]||d.filter(function(x){return x.reject_reason})[0]||d[0],nx=d.filter(function(x){return x.id!=o.id})[0];
+h=pmRail(l,o.id);if(PM.just)setTimeout(function(){PM.just='';pmTop()},0);
+if(o.status!='pending_payment'&&nx)h+='<button class="btn" data-a="sh_pmgo" data-id="'+esc(nx.id)+'" style="width:100%;margin-bottom:14px;white-space:normal;height:auto;min-height:48px">'+pmT('Next: transfer to ','ไปโอน ')+esc(shStoreName(nx))+' '+m$(pmAmt(nx))+'</button>';
+return h+shOrderCard(o)+dead.map(shOrderCard).join('')+'<p class="mu" style="margin:0 4px 14px">'+pmT('You can leave and come back from My orders. If time runs out, only the shops you have not paid are cancelled.','ออกไปก่อนได้ กลับมาโอนต่อได้ที่คำสั่งซื้อของฉัน ถ้าหมดเวลาจะยกเลิกเฉพาะร้านที่ยังไม่ส่งสลิป')+'</p>'}
+function pmSlipBox(o,amt){var k=PM.pick[o.id],b=SH.slip[o.id],n=esc(shStoreName(o)),lab=function(cls,x){return '<label class="btn'+cls+'" style="margin-top:10px;width:100%;cursor:pointer">'+x+'<input type="file" accept="image/*" data-shslip="'+esc(o.id)+'" style="display:none"></label>'};
+if(!k)return lab('',pmT('I have transferred, attach slip','โอนแล้ว แนบสลิป'));
+var dup=PM.sent[k.sig];dup=dup&&dup!=o.id;
+return (dup?shErr(pmT('You already sent this picture to another shop. Please check that it is the right slip.','รูปนี้ส่งให้อีกร้านไปแล้ว เช็กอีกครั้งว่าเป็นสลิปของร้านนี้')):'')+'<img class="pms" src="'+esc(k.url)+'" alt="'+pmT('Your slip','สลิปของคุณ')+'"><p style="text-align:center;margin:0">'+pmT('Is this slip for <b>'+n+'</b>, amount <b>'+m$(amt)+'</b>?','สลิปนี้โอนเข้า <b>'+n+'</b> ยอด <b>'+m$(amt)+'</b> ใช่ไหม')+'</p><button class="btn" data-a="sh_pmsend" data-id="'+esc(o.id)+'" style="margin-top:12px;width:100%"'+(b?' disabled':'')+'>'+(b?'Sending slip…':pmT('Yes, send slip','ใช่ ส่งสลิป'))+'</button>'+(b?'':lab(' g',pmT('Choose another picture','เลือกรูปใหม่')))}
+function pmDrop(id){var k=PM.pick[id];if(k){try{URL.revokeObjectURL(k.url)}catch(e){}delete PM.pick[id]}}
+function pmPick(id,f){if(!f)return;if(f.type&&f.type.indexOf('image/')!=0){toast('This file is not a picture.');return}pmDrop(id);PM.pick[id]={sig:[f.name,f.size,f.lastModified].join('|'),file:f,url:URL.createObjectURL(f)};render()}
+function pmSent(id){if(PM.pick[id])PM.sent[PM.pick[id].sig]=id;pmDrop(id);PM.just=id;var k=SH.ck;if(k&&k.os){PM.cur[k.id]=id;if(!k.os.some(function(o){return o.id!=id&&o.status=='pending_payment'&&!pmExp(o)}))PM.look=k.id}}
+function pmAct(a,id){if(a=='sh_pmgo'){if(SH.ck&&SH.ck.id)PM.cur[SH.ck.id]=id;render();pmTop();return}if(a=='sh_pmsend'){var k=PM.pick[id];if(k&&!SH.slip[id])shSlip(id,k.file)}}
+document.addEventListener('pointermove',function(e){var l=document.getElementById('pm-look');if(!l)return;var r=l.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+l.style.transform=x<0||x>1||y<0||y>1||matchMedia('(prefers-reduced-motion:reduce)').matches?'':'perspective(800px) rotateY('+((x-.5)*12)+'deg) rotateX('+((.5-y)*8)+'deg)'});
+function pmTop(){var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'})}
 function shOrder(id){var g=shGate('Order');if(g)return g;if(!id||!/^[0-9a-f-]{36}$/.test(id))return shOrders();
 if(!SH.ck||SH.ck.id!=id){setTimeout(function(){shLoadCk(id)},0);return svFrame('Order','','<p style="margin-top:12px">Loading…</p>')}
 if(SH.ck.loading)return svFrame('Order','','<p style="margin-top:12px">Loading…</p>');
 if(SH.ck.err)return svFrame('Order','',shErr(SH.ck.err)+'<button class="btn g" data-a="sh_ckreload">Try again</button>');
-var c=SH.ck.c,os=SH.ck.os,canCancel=os.some(function(o){return o.status=='pending_payment'});setTimeout(shDrawQR,0);
-return '<div class="w pg"><a class="btn g s" href="#/orders" style="margin-bottom:14px">← My orders</a><h1 class="h2" style="margin-bottom:4px">'+esc(c.code)+'</h1><p class="mu" style="margin-bottom:14px">'+shDate(c.created_at)+' · '+shPill(SH_CST[c.status]||c.status)+'</p>'
-+(os.filter(function(o){return o.status=='pending_payment'}).length>1?'<p class="cd" style="padding:12px 16px;margin-bottom:14px">This order has '+os.length+' shops. Pay each shop separately: one transfer and one slip per shop.</p>':'')
-+os.map(shOrderCard).join('')
+var c=SH.ck.c,os=SH.ck.os,canCancel=pmDue(os).length>0;setTimeout(shDrawQR,0);
+return '<div class="w pg"><a class="btn g s" href="#/orders" style="margin-bottom:14px">← My orders</a><h1 class="h2" style="margin-bottom:4px">'+esc(c.code)+'</h1><p class="mu" style="margin-bottom:14px">'+shDate(c.created_at)+' · '+(pmPill(os)||shPill(SH_CST[c.status]||c.status))+'</p>'
++pmOrders(c,os)
 +'<div class="cd" style="padding:14px 16px;margin-bottom:14px"><p class="mu" style="margin:0 0 4px">Deliver to</p><p style="margin:0">'+esc(c.ship_to.name||'')+' · '+esc(c.ship_to.phone||'')+'<br>'+esc([c.ship_to.address,c.ship_to.district,c.ship_to.province,c.ship_to.postcode].filter(Boolean).join(' '))+'</p></div>'
 +(canCancel?'<button class="btn g" data-a="sh_cancel" data-id="'+esc(c.id)+'">'+(SH.confirm=='cancel'?'Tap again to cancel the unpaid orders':'Cancel unpaid orders')+'</button>':'')+'</div>'}
-function shOrderCard(o){var st=SH_OST[o.status]||o.status,amt=+o.items_total+(+o.shipping_fee),pp=shPP(o.pay_promptpay,amt);
+function shOrderCard(o){var st=pmExp(o)?'Expired':(SH_OST[o.status]||o.status),amt=+o.items_total+(+o.shipping_fee),pp=shPP(o.pay_promptpay,amt);
 var h='<div class="cd" style="padding:14px 16px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(shStoreName(o))+'</b>'+shPill(st)+'</div><p class="mu" style="margin:2px 0 6px">'+esc(o.code)+'</p>'+(SBC.stores&&SBC.stores[o.store_id]&&o.status!='cancelled'?shContactBtns(SBC.stores[o.store_id]):'')
 +o.items.map(function(i){return '<div class="it" style="padding:6px 0"><div class="i" style="flex:1">'+esc(i.name)+(window.vrOpt?vrOpt(i):(i.size?' · '+esc(i.size):''))+' × '+i.qty+'</div><span>'+m$(i.line_total)+'</span></div>'}).join('')
 +'<div style="margin-top:8px">'+((+o.commission_amount>0&&String(o.created_at||'')>='2026-11-30T16')?shRow('Items (shop prices)',m$(+o.items_total-(+o.commission_amount)))+shRow('STYLE PLAY service fee',m$(o.commission_amount)):shRow('Items',m$(o.items_total)))+shRow('Shipping',m$(o.shipping_fee))+shRow('Transfer to this shop',m$(amt),1)+'</div>';
-if(o.status=='pending_payment'){h+=(o.reject_reason?shErr(tx('The shop could not match your slip:')+' '+o.reject_reason+' '+tx('Please check and send it again.')):'')
+var late=pmLate(o);if(late)h+=late;
+if(o.status=='pending_payment'&&!pmExp(o)){h+=(o.reject_reason?shErr(tx('The shop could not match your slip:')+' '+o.reject_reason+' '+tx('Please check and send it again.')):'')
 +'<div style="text-align:center;margin-top:10px"><p style="margin:0 0 6px"><b>Pay '+m$(amt)+' by PromptPay</b></p>'+(pp?'<div class="shqr" data-shqr="'+esc(pp)+'" aria-label="PromptPay QR code"></div>':'')
-+'<p style="margin:6px 0 0">PromptPay '+esc(o.pay_promptpay)+' <button type="button" class="btn g s" data-a="sh_copy" data-id="'+esc(o.pay_promptpay)+'">Copy</button></p><p class="mu" style="margin:2px 0 0">'+esc(o.pay_name||'')+'</p><p class="mu" style="margin:6px 0 0">Pay before '+shDate(o.pay_by)+'</p></div>'
-+'<label class="btn" style="margin-top:12px;width:100%;justify-content:center;cursor:pointer'+(SH.slip[o.id]?';opacity:.6':'')+'">'+(SH.slip[o.id]?'Sending slip…':'Send payment slip')+'<input type="file" accept="image/*" data-shslip="'+esc(o.id)+'" style="display:none"'+(SH.slip[o.id]?' disabled':'')+'></label>'}
++'<p style="margin:6px 0 0">PromptPay '+esc(o.pay_promptpay)+' <button type="button" class="btn g s" data-a="sh_copy" data-id="'+esc(o.pay_promptpay)+'">Copy</button> <button type="button" class="btn g s" data-a="sh_copy" data-id="'+amt+'">'+esc(pmT('Copy amount','คัดลอกยอด'))+'</button></p><p class="mu" style="margin:2px 0 0">'+esc(o.pay_name||'')+'</p><p class="mu" style="margin:6px 0 0">Pay before '+shDate(o.pay_by)+'</p></div>'
++pmSlipBox(o,amt)}
 else if(o.status=='payment_review')h+='<p style="margin-top:10px">Slip sent '+shDate(o.slip_submitted_at)+'. The shop will confirm your payment.</p>';
 else if(o.status=='to_ship'){var lt=o.ship_by&&new Date(o.ship_by)<new Date();h+='<p style="margin-top:10px">Payment confirmed. The shop is packing your order.</p>'+(o.ship_by?'<p class="mu"'+(lt?' style="color:#b4235a"':'')+'>'+(lt?'The shop was due to ship by ':'The shop ships by ')+shDate(o.ship_by)+'</p>':'')
 +(lt?'<p style="margin:6px 0 0">You can keep waiting, or ask STYLE PLAY to cancel and refund.</p><button class="btn g" data-a="sh_late" data-id="'+esc(o.id)+'" style="margin-top:8px">Ask to cancel and refund</button>':'')}
@@ -2159,7 +2203,7 @@ return h+'</div>'}
 function shJpeg(file){return new Promise(function(ok,no){if(!/^image\//.test(file.type||'image/')){no(new Error('type'));return}var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error('encode'))},'image/jpeg',0.85)};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('decode'))};im.src=u})}
 async function shSlip(oid,file){if(!file||!AU.user)return;SH.slip[oid]=true;render();try{var b=await shJpeg(file);if(b.size>5242880)throw {fn:'too_big',message:'This picture is too large. Take a screenshot of the slip and try again.'};
 var path=AU.user.id+'/'+oid+'/'+Date.now()+'.jpg',up=await AU.sb.storage.from('payment-slips').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
-await svFn('orders',{action:'slip',order_id:oid,path:path});toast('Slip sent');SH.ck=null;SH.ol=null}catch(e){toast(e&&e.fn?e.message:(e&&e.message=='decode'?'This file is not a picture.':shMsg(e)))}delete SH.slip[oid];render()}
+await svFn('orders',{action:'slip',order_id:oid,path:path});toast('Slip sent');pmSent(oid);SH.ck=null;SH.ol=null}catch(e){toast(e&&e.fn?e.message:(e&&e.message=='decode'?'This file is not a picture.':shMsg(e)))}delete SH.slip[oid];render()}
 // ---------- shop side: payment settings + orders + commission ----------
 async function shSoLoad(){var sid=SV.sid;SH.so={sid:sid,loading:true};try{var st=await svQ(AU.sb.from('stores').select('id,name,shipping_fee,accepts_payment,billing_hold,billing_hold_reason,status,contact_line,contact_instagram,contact_phone').eq('id',sid));
 var pay=[];try{pay=await svQ(AU.sb.from('store_payout').select('*').eq('store_id',sid))}catch(e){}
@@ -2260,6 +2304,7 @@ if(a=='sh_rm'){SH.cart.splice(+id,1);shSave();render();return}
 if(a=='sh_place'){if(!SH.busy)shPlace();return}
 if(a=='sh_reload'){SH.ol=null;SH.olErr='';render();return}
 if(a=='sh_ckreload'){SH.ck=null;render();return}
+if(a.indexOf('sh_pm')==0){pmAct(a,id);return}
 if(a=='sh_copy'){try{navigator.clipboard.writeText(id).then(function(){toast('Copied')},function(){toast(id)})}catch(x){toast(id)}return}
 if(a=='sh_cancel'){if(SH.confirm!='cancel'){SH.confirm='cancel';render();return}SH.confirm=null;svFn('orders',{action:'cancel',checkout_id:id}).then(function(){toast('Unpaid orders cancelled');SH.ck=null;SH.ol=null;render()},function(x){toast(shMsg(x));render()});return}
 if(a=='sh_recv'){if(SH.confirm!='recv.'+id){SH.confirm='recv.'+id;render();return}SH.confirm=null;svFn('orders',{action:'received',order_id:id}).then(function(){toast('Thank you! Order completed.');SH.ck=null;SH.ol=null;render()},function(x){toast(shMsg(x));render()});return}
@@ -2294,7 +2339,7 @@ if(a=='sh_adpaid'){var ref=((document.getElementById('sh-ref-'+id)||{}).value||'
 if(a=='sh_adrel'){shAdAct({action:'resolve',order_id:id,decision:'release',note:((document.getElementById('sh-res-'+id)||{}).value||'').trim()||null},'Closed: the shop keeps the money');return}
 if(a=='sh_adref'){if(SH.confirm!='ref.'+id){SH.confirm='ref.'+id;render();return}shAdAct({action:'resolve',order_id:id,decision:'refund',note:((document.getElementById('sh-res-'+id)||{}).value||'').trim()||null},'Marked as refunded by the shop');return}
 },true);
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-shslip')){var f=t.files&&t.files[0];shSlip(t.getAttribute('data-shslip'),f)}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-shslip')){var f=t.files&&t.files[0];pmPick(t.getAttribute('data-shslip'),f);t.value=''}});
 shLoad();window.addEventListener('storage',function(e){if(e.key=='sp_cart'){shLoad();if(['cart','checkout'].indexOf(auRoute())>-1)render()}});
 (function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})(Object.assign({'Cart':'ตะกร้า','Checkout':'ชำระเงิน','My orders':'คำสั่งซื้อของฉัน','Order':'คำสั่งซื้อ','Buy on STYLE PLAY':'ซื้อผ่าน STYLE PLAY','Choose size':'เลือกไซซ์','Add to cart':'ใส่ตะกร้า','Buy now':'ซื้อเลย','Fewer':'ลด','More':'เพิ่ม','Choose a size first.':'กรุณาเลือกไซซ์ก่อน','Added to cart':'ใส่ตะกร้าแล้ว','Your cart is full (30 items).':'ตะกร้าเต็มแล้ว (30 รายการ)',
 'Ordering on STYLE PLAY opens soon. You can still visit the shop.':'การสั่งซื้อผ่าน STYLE PLAY จะเปิดเร็วๆ นี้ ระหว่างนี้ยังเข้าไปดูที่ร้านได้','Your cart is empty.':'ตะกร้ายังว่างอยู่','Discover products':'ไปดูสินค้า','Each shop is paid separately, directly by PromptPay.':'จ่ายเงินแยกให้แต่ละร้าน ผ่านพร้อมเพย์ของร้านโดยตรง','Unavailable shop':'ร้านที่ไม่เปิดขาย','No longer available':'ไม่มีจำหน่ายแล้ว','Remove':'ลบ',
@@ -3832,6 +3877,26 @@ if(window.TX)Object.assign(TX,{'Swipe left and right to see more looks':'ปั�
 </script>
 
 <!-- motion layer: press feedback, reveals, hero flow, heart burst, page transition, image blur-up -->
+<style id="pm-css">
+/* paying several shops: clothes rail, slip preview, finished look */
+.pmn{padding:14px 16px!important;margin-bottom:14px;background:#e8edff!important}.pmn b{display:block;font-size:17px}
+.pmr{padding:14px 16px!important;margin-bottom:14px}.pmt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pml{display:flex;overflow-x:auto;border-top:5px solid #0f1014;border-radius:3px}
+.pmh{flex:1 0 96px;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 6px 10px;border-radius:0 0 16px 16px;font-size:13px;line-height:1.4;text-align:center;color:#0f1014}
+.pmh.c{background:#e8edff}.pmh b{max-width:100%;overflow-wrap:anywhere}
+.pmh>span{display:block;transform-origin:50% 0}.pmh svg{display:block;width:72px;height:26px;margin:0 auto}
+.pmi{display:grid;place-items:center;width:72px;height:88px;margin:0 auto 6px;border-radius:12px;overflow:hidden;background:#dcdee6;font-weight:700}.pmi img{width:100%;height:100%;object-fit:cover}
+.pmh .pmi{opacity:.35;filter:grayscale(1);transition:opacity .4s,filter .4s}.pmh.d .pmi{opacity:1;filter:none}
+.pms{display:block;max-width:190px;max-height:260px;margin:14px auto 10px;border-radius:12px;box-shadow:0 12px 26px -14px rgba(15,16,20,.5)}
+.pmk{position:relative;height:min(380px,92vw);border-radius:22px;overflow:hidden;margin-bottom:14px;background:linear-gradient(170deg,#ffe3ee,#e8edff);color:#0f1014;transition:transform .2s;touch-action:pan-y}
+.pmk .pmi{position:absolute;width:42%;height:62%;margin:0;border:5px solid #fff;border-radius:16px;box-shadow:0 16px 30px -18px rgba(15,16,20,.6);left:var(--l);top:var(--t);transform:rotate(var(--r))}
+.pmk p{position:absolute;left:16px;bottom:12px;margin:0;font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+ .pmh.j>span{animation:pmSw 1s .25s ease-out both}@keyframes pmSw{0%{transform:rotate(0)}25%{transform:rotate(8deg)}55%{transform:rotate(-5deg)}80%{transform:rotate(2deg)}}
+ .pms{animation:pmDr .4s both}@keyframes pmDr{from{transform:translateY(-40px) rotate(-5deg);opacity:0}}
+ .pmk.j .pmi{animation:pmFly .7s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}@keyframes pmFly{from{transform:translate(var(--x),var(--y)) rotate(-50deg)}}
+}
+</style>
 <style id="mo-css">
 .mo-p{transition:transform .12s ease-out!important;transform:scale(.95)!important}
 .mo-up{transition:transform .45s cubic-bezier(.34,1.56,.64,1)!important}
