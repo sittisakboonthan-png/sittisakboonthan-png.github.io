@@ -393,7 +393,7 @@ function spFocusBox(p,ca,fill,label,fit){var f=p.focus,ar=f.ar,x0=1,y0=1,x1=0,y1
 function spType(p){if(p.kind=='set')return 'Sets';var c=(p.cat||'').toLowerCase();
  if(/dress/.test(c))return 'Dresses';if(/jacket|outer|coat/.test(c))return 'Outerwear';if(/pant|jean|short|skirt|bottom|trouser|legging/.test(c))return 'Bottoms';
  if(/shoe|sneaker|boot|sandal|loafer|heel/.test(c))return 'Shoes';if(/bag/.test(c))return 'Bags';if(/top|shirt|sweater|hoodie|tee|knit|blouse|cardigan|vest/.test(c))return 'Tops';return 'Accessories'}
-function spBadge(p){return p.saleLabel?'<span class="spk'+(p.kind=='set'?' set':'')+'">'+p.saleLabel+'</span>':''}
+function spBadge(p){if(p.kind=='set')return '<span class="spk set">'+tx('Set · sold whole, cannot be split')+'</span>'+(p.pieces&&p.pieces.length?'<span class="spin">'+tx('In this set')+': '+p.pieces.join(' + ')+'</span>':'');return p.saleLabel?'<span class="spk'+(p.kind=='set'?' set':'')+'">'+p.saleLabel+'</span>':''}
 function spPrice(p,v){var x=+p.price||0;return v=='Under ฿300'?x<300:v=='฿300–600'?x>=300&&x<=600:v=='Over ฿600'?x>600:true}
 function spPhotoBox(p){var L=p.inPhoto||[];if(!L.length)return '';var y=L.filter(function(o){return o.sale}),n=L.filter(function(o){return !o.sale});
  return '<div class="spbox"><b>'+tx('In this photo')+'</b>'+(y.length?'<p class="ok">✓ '+tx('You get')+': '+y.map(function(o){return o.n}).join(' + ')+'</p>':'')+(n.length?'<p class="no">✕ '+tx('Not included')+': '+n.map(function(o){return o.n}).join(', ')+'</p>':'')+'</div>'}
@@ -4196,7 +4196,7 @@ body.tbrw .lkc.lked{background:#eeebe6 url(/assets/rug_white.webp) center/cover!
 .tb .tbr .tbrows{padding-top:12px}.tb .tbr .tbrows:empty{display:none}
 .sffind{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);color:#121212;text-decoration:none;font-weight:700;font-size:13px;border-radius:999px;padding:8px 13px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.sffind svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
 .spfb{position:relative;overflow:hidden;background:#efeaec}.spfo{position:absolute}.spfo img{position:absolute;inset:0;width:100%;height:100%;display:block}.spfo svg{position:absolute;inset:0;width:100%;height:100%}.spft{position:absolute;transform:translateY(-110%);background:#ff4f8b;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.spk{display:inline-block;margin:3px 0 2px;font-size:11.5px;font-weight:700;color:#b0194f;background:#ffe3ee;border:1px solid #ffb3cb;border-radius:999px;padding:2px 9px}.spk.set{color:#5b3bb5;background:#efe9ff;border-color:#cdbdfb}
+.spk{display:inline-block;margin:3px 0 2px;font-size:11.5px;font-weight:700;color:#b0194f;background:#ffe3ee;border:1px solid #ffb3cb;border-radius:999px;padding:2px 9px}.spk.set{color:#5b3bb5;background:#efe9ff;border-color:#cdbdfb}.spin{display:block;font-size:11.5px;color:#5b3bb5;margin:1px 0 3px}
 .spbox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fafafc;border:1px solid #ececf2;font-size:13.5px}.spbox b{display:block;margin-bottom:4px}.spbox p{margin:2px 0}.spbox .ok{color:#1f7a4d}.spbox .no{color:#b4232c}
 .tbman{display:flex;justify-content:flex-end;margin:-6px 0 10px}
 </style>
@@ -4212,14 +4212,14 @@ var TBX={'Tap to wear':'แตะเพื่อใส่','Arrange myself':'จ
 for(var k in TBX)if(window.TX&&!TX[k])TX[k]=TBX[k];
 (function(o){for(var k in o)if(window.TX)TX[k]=o[k]})({'Sold as a set of':'ขายยกเซ็ต','Sold as a set':'ขายยกเซ็ต','In this photo':'ในรูปนี้','You get':'ได้รับ','Not included':'ไม่รวม',
  'Type':'ประเภท','All types':'ทุกประเภท','Tops':'เสื้อ','Bottoms':'กางเกง/กระโปรง','Dresses':'เดรส','Sets':'เซ็ต','Outerwear':'เสื้อคลุม','Shoes':'รองเท้า','Bags':'กระเป๋า','Accessories':'เครื่องประดับ',
- 'Price':'ราคา','Any price':'ทุกราคา','Under ฿300':'ต่ำกว่า ฿300','฿300–600':'฿300–600','Over ฿600':'มากกว่า ฿600','Find it yourself':'หาของเอง','View':'ดูสินค้า','This piece is for sale':'ชิ้นนี้คือของที่ขาย','This set is for sale':'เซ็ตนี้คือของที่ขาย','From the shop':'สินค้าจากร้าน','See product / buy':'ดูสินค้า / ซื้อ','Search products, brands, shops':'ค้นหาสินค้า แบรนด์ ร้านค้า'});
+ 'Price':'ราคา','Any price':'ทุกราคา','Under ฿300':'ต่ำกว่า ฿300','฿300–600':'฿300–600','Over ฿600':'มากกว่า ฿600','Find it yourself':'หาของเอง','View':'ดูสินค้า','Set · sold whole, cannot be split':'เซ็ต · ขายยกชุด แยกไม่ได้','In this set':'ในเซ็ตมี','This set is sold whole. You can still add accessories':'เซ็ตนี้ขายยกชุด ใส่ของแต่งเพิ่มได้','Dresses & sets':'เดรส/เซ็ต','Accessories':'ของแต่ง','This piece is for sale':'ชิ้นนี้คือของที่ขาย','This set is for sale':'เซ็ตนี้คือของที่ขาย','From the shop':'สินค้าจากร้าน','See product / buy':'ดูสินค้า / ซื้อ','Search products, brands, shops':'ค้นหาสินค้า แบรนด์ ร้านค้า'});
 
 function t(s){return window.tx?tx(s):s}
-var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
+var TABS=[['all','All'],['top','Tops'],['bottom','Pants & skirts'],['dress','Dresses & sets'],['outer','Outerwear'],['shoes','Shoes'],['bag','Bags'],['hat','Hats'],['acc','Extras']];
 var STYS=['Korean','Minimal','Streetwear','Y2K','Casual'],BUDS=[0,1000,1500,2000];
 var Z={tab:'all',sub:'all',sty:'all',bud:0,pop:null,ar:{}};
 function slot(p){var c=(p.cat||'').toLowerCase(),s=(p.sub||'').toLowerCase()+' '+(p.n||'').toLowerCase();
- if(/dress/.test(c))return 'dress';
+ if(p.kind=='set'||/dress/.test(c))return 'dress';
  if(/jacket|outer|coat/.test(c))return 'outer';
  if(/pant|jean|short|skirt|bottom|trouser|legging/.test(c))return 'bottom';
  if(/shoe|sneaker|boot|sandal|loafer|heel/.test(c))return 'shoes';
@@ -4305,7 +4305,7 @@ function snack(p,msg,sub){var e=document.getElementById('tbsn');if(!e){e=documen
  e.innerHTML=(p&&img(p)?'<img src="'+esc(sbImg(img(p)))+'" alt="">':'')+'<div class="tx"><b>'+esc(msg)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><button type="button" data-tb="undo">'+t('Undo')+'</button>';
  void e.offsetWidth;e.classList.add('on');clearTimeout(SN.t);SN.t=setTimeout(function(){e.classList.remove('on')},4500)}
 function put(id){var p=P[id];if(!p)return;var w=W(),s=slot(p),old=w[s]&&w[s]!=id?P[w[s]]:null,msg,sub;SN.prev=S.d.it.slice();
- if(w[s]==id){delete w[s];msg=(LG()=='th'?'ถอด ':'Took off ')+p.n}else{w[s]=id;if(s=='dress'){delete w.top;delete w.bottom}if(s=='top'||s=='bottom')delete w.dress;Z.pop=s;msg=(LG()=='th'?'ใส่ ':'Put on ')+p.n+(LG()=='th'?' แล้ว':'');if(old)sub=(LG()=='th'?'แทน ':'Instead of ')+old.n}
+ if(w[s]==id){delete w[s];msg=(LG()=='th'?'ถอด ':'Took off ')+p.n}else{w[s]=id;if(s=='dress'){delete w.top;delete w.bottom}if(s=='top'||s=='bottom')delete w.dress;Z.pop=s;msg=(LG()=='th'?'ใส่ ':'Put on ')+p.n+(LG()=='th'?' แล้ว':'');if(old)sub=(LG()=='th'?'แทน ':'Instead of ')+old.n;if(p.kind=='set')sub=t('This set is sold whole. You can still add accessories')}
  setW(w);paint();snack(p,msg,sub||((LG()=='th'?'รวมทั้งชุด ':'Outfit total ')+m$(totW(W()))))}
 function sheet(){var w=W(),ks=Object.keys(w);var old=document.getElementById('tbsh');if(old)old.remove();if(!ks.length)return;
  var d=document.createElement('div');d.className='tbsh';d.id='tbsh';
