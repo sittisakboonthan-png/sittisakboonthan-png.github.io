@@ -321,7 +321,7 @@ else if(k=='neck')o=L('M20 14Q50 98 80 14',d,2.4,' stroke-dasharray="1 5" stroke
 else o=C(50,50,26,a)+C(50,50,12,l);
 return '<svg class="gi ga" viewBox="0 0 100 100" aria-hidden="true">'+o+'</svg>'}
 
-function tile(p){if(p.focus&&p.image)return '<div class="t spfb" style="padding:0">'+spFocusBox(p,0.8,0.92,false)+'</div>';var h=STY[p.st].h+p.i*7;return '<div class="t" style="background:linear-gradient(150deg,hsl('+h+' 70% 92%),hsl('+(h+28)+' 62% 78%))">'+art(p,h)+(p.image?'<img src="'+esc(p.image)+'" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'')+'<span>'+p.cat+'</span><b>'+p.n+'</b></div>'}
+function tile(p){if(p.focus&&p.image)return '<div class="t spfb" style="padding:0">'+spFocusBox(p,0.8,0.92,false)+'</div>';var h=(STY[p.st]?STY[p.st].h:290)+(p.i||0)*7;return '<div class="t" style="background:linear-gradient(150deg,hsl('+h+' 70% 92%),hsl('+(h+28)+' 62% 78%))">'+art(p,h)+(p.image?'<img src="'+esc(p.image)+'" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'')+'<span>'+p.cat+'</span><b>'+p.n+'</b></div>'}
 function co(ids,n){return ids.length?'<div class="co">'+ids.slice(0,n||4).map(function(i){return tile(P[i])}).join('')+'</div>':'<div class="co e">Add your first item</div>'}
 // Look collage: lays a look's own product photos out like a flat-lay outfit set (no cover needed)
 function lkGrp(p){var c=String(p&&p.cat||'').toLowerCase();if(/dress/.test(c))return 'dress';if(/jacket|outer|coat/.test(c))return 'outer';if(/pant|jean|short|skirt|bottom/.test(c))return 'bottom';if(/shoe|sneaker|boot|sandal/.test(c))return 'shoes';if(/bag/.test(c))return 'bag';if(/hat|cap/.test(c))return 'hat';if(/access|jewel|ring|neck/.test(c))return 'acc';return 'top'}
@@ -342,7 +342,7 @@ function sc(k){var s=STY[k];return '<div class="cd sc" style="background:'+sbg(s
 function pc(p){var inO=S.chg==null&&S.d.it.indexOf(p.id)>-1;
 return '<article class="cd pcr'+(inO?' added':'')+'">'+hr('p',p.id)+'<div class="thb qv" role="button" tabindex="0" data-a="qv" data-id="'+p.id+'" aria-label="Quick view '+p.n+'">'+tile(p)+(inO?'<span class="chk" role="img" aria-label="In your outfit">✓</span>':'')+'</div><div class="pci"><h3 class="pn" data-a="qv" data-id="'+p.id+'">'+p.n+'</h3>'+spBadge(p)+'<p class="mu">'+p.st+' · '+p.cat+'</p><p class="mu">'+(p.store&&p.store!=p.br?p.br+' · '+p.store:(p.store||p.br))+(window.lkDemoTag?' '+lkDemoTag(p.id):'')+(window.fdTag&&p.partner&&p.partner.indexOf('sb:')==0?' '+fdTag(p.partner.slice(3)):'')+'</p><div class="rw"><b>'+(window.szFrom?szFrom(p):m$(p.price))+'</b>'+(inO?'<button class="btn g s" data-a="rmid" data-id="'+p.id+'">Added ✓</button>':(p.builder===false?'<button class="btn s" data-a="qv" data-id="'+p.id+'">'+tx('View')+'</button>':'<button class="btn s" data-a="add" data-id="'+p.id+'">'+(S.chg!=null?'Use this':'Add')+'</button>'))+'</div>'+(window.rvCard?rvCard(p.id):'')+(S.chg==null&&window.shCardBuy?shCardBuy(p.id):'')+'</div></article>'}
 // quick-view popup: lets people pick items without leaving the list
-function qm(id){var p=P[id],s=STY[p.st],inO=S.chg==null&&S.d.it.indexOf(id)>-1;return '<div class="ov" data-a="qx"><div class="mdl" role="dialog" aria-modal="true" aria-label="'+p.n+'" data-a="x"><button class="x" data-a="qx" aria-label="Close">×</button>'+tile(p)+'<h3>'+p.n+'</h3><p class="mu">'+p.br+' · '+p.store+'</p><dl><dt>Price</dt><dd><b>'+m$(p.price)+'</b></dd><dt>Category</dt><dd>'+p.cat+'</dd><dt>Style</dt><dd>'+p.st+'</dd>'+(p.color?'<dt>Color</dt><dd>'+p.color+'</dd>':'')+(p.sizes&&p.sizes.length?'<dt>Sizes</dt><dd>'+p.sizes.join(', ')+'</dd>':'')+'</dl><div class="rw" style="margin:0"><button class="btn" data-a="'+(inO?'rmid':'add')+'" data-id="'+id+'">'+(inO?'Remove from outfit':(S.chg!=null?'Use this':'Add to outfit'))+'</button>'+(window.shBuyable&&shBuyable(id)?'<a class="btn" href="#/product/'+id+'">Buy</a>':'')+'<a class="btn g" href="#/product/'+id+'">View details</a>'+vp(p,'btn g')+'</div></div></div>'}
+function qm(id){var p=P[id],s=STY[p.st]||STY[Object.keys(STY)[0]],inO=S.chg==null&&S.d.it.indexOf(id)>-1;return '<div class="ov" data-a="qx"><div class="mdl" role="dialog" aria-modal="true" aria-label="'+p.n+'" data-a="x"><button class="x" data-a="qx" aria-label="Close">×</button>'+tile(p)+'<h3>'+p.n+'</h3><p class="mu">'+p.br+' · '+p.store+'</p><dl><dt>Price</dt><dd><b>'+m$(p.price)+'</b></dd><dt>Category</dt><dd>'+p.cat+'</dd><dt>Style</dt><dd>'+p.st+'</dd>'+(p.color?'<dt>Color</dt><dd>'+p.color+'</dd>':'')+(p.sizes&&p.sizes.length?'<dt>Sizes</dt><dd>'+p.sizes.join(', ')+'</dd>':'')+'</dl><div class="rw" style="margin:0"><button class="btn" data-a="'+(inO?'rmid':'add')+'" data-id="'+id+'">'+(inO?'Remove from outfit':(S.chg!=null?'Use this':'Add to outfit'))+'</button>'+(window.shBuyable&&shBuyable(id)?'<a class="btn" href="#/product/'+id+'">Buy</a>':'')+'<a class="btn g" href="#/product/'+id+'">View details</a>'+vp(p,'btn g')+'</div></div></div>'}
 function tray(){var it=S.d.it;if(!it.length||S.chg!=null)return '';return '<div class="tray"><span class="mu">In outfit</span>'+it.slice(-4).map(function(i){return tile(P[i])}).join('')+'<a class="btn s" href="#/builder">Done ('+it.length+')</a></div>'}
 // Add Item popup over the builder: search + style/category filters, items add in place
 var TH={'เสื้อ':['tee','shirt','top','sweater','hoodie','tank'],'เสื้อยืด':['tee'],'เสื้อเชิ้ต':['shirt'],'ไหมพรม':['sweater','knit'],'สเวตเตอร์':['sweater'],'ฮู้ด':['hoodie'],'กางเกง':['pants','jeans','shorts','bottoms'],'ยีนส์':['jeans'],'ขาสั้น':['shorts'],'กระโปรง':['skirt'],'เดรส':['dress'],'เสื้อคลุม':['coat','jacket','outerwear'],'แจ็คเก็ต':['jacket'],'แจ็กเก็ต':['jacket'],'โค้ท':['coat'],'รองเท้า':['shoes','sneakers','boots','sandals','loafers'],'ผ้าใบ':['sneakers'],'บูท':['boots'],'รองเท้าแตะ':['sandals'],'แตะ':['sandals'],'หมวก':['cap','hats'],'กระเป๋า':['bag','tote'],'สร้อย':['chain','accessories'],'เครื่องประดับ':['accessories','chain'],'เกาหลี':['korean'],'มินิมอล':['minimal'],'สตรีท':['streetwear'],'วายทูเค':['y2k'],'แคชชวล':['casual'],'ลำลอง':['casual']};
@@ -447,7 +447,7 @@ P=Object.assign({},P0);HD=!!set.hideDemo;
 if(d.published===false||d.deleted||!(d.styles&&d.styles.length)||!d.category){delete P[d.id];return}
 var pt=d.partner?(CAT.partners||[]).filter(function(x){return x.id==d.partner})[0]:null;if(pt&&pt.status!='Active'){delete P[d.id];return}
 var imgs=(d.images&&d.images.length?d.images:(d.image?[d.image]:[])).map(sbImg);
-var p={id:d.id,name:esc(d.name),image:d.image?sbImg(d.image):(imgs[0]||''),cut:d.cutout?sbImg(d.cutout):'',images:imgs,styles:ss,style:ss[0],category:d.category,subcategory:d.subcategory||'',gender:d.gender||'Unisex',price:+d.price||0,originalPrice:+d.originalPrice||0,currency:'THB',brand:esc(d.brand||''),store:esc((pt?(pt.store||pt.name):d.store)||''),storeLogo:pt&&pt.logo?pt.logo:'',storeUrl:safeUrl(pt&&pt.website),productUrl:safeUrl(d.productUrl),description:esc(d.description||''),color:esc(d.color||''),sizes:(d.sizes||[]).map(esc),tags:(d.tags||[]).map(esc),available:d.available!==false,partner:d.partner||'',unl:!!d.unlisted,sp:d.sp||null,sp0:d.sp0||null,price0:d.price0!=null?+d.price0:(+d.price||0),sc:d.sc||null,vars:d.vars||null,ic:d.ic||null,i:0,kind:d.kind||'',pieces:(d.pieces||[]).map(esc),saleLabel:esc(d.saleLabel||''),inPhoto:(d.inPhoto||[]).map(function(o){return {n:esc(o.n),sale:!!o.sale}}),builder:d.builder==null?null:!!d.builder,focus:d.focus||null};spClassify(p);
+var p={id:d.id,name:esc(d.name),image:d.image?sbImg(d.image):(imgs[0]||''),cut:d.cutout?sbImg(d.cutout):'',images:imgs,styles:ss,style:ss[0],category:d.category,subcategory:d.subcategory||'',gender:d.gender||'Unisex',price:+d.price||0,originalPrice:+d.originalPrice||0,currency:'THB',brand:esc(d.brand||''),store:esc((pt?(pt.store||pt.name):d.store)||''),storeLogo:pt&&pt.logo?pt.logo:'',storeUrl:safeUrl(pt&&pt.website),productUrl:safeUrl(d.productUrl),description:esc(d.description||''),color:esc(d.color||''),sizes:(d.sizes||[]).map(esc),tags:(d.tags||[]).map(esc),available:d.available!==false,partner:d.partner||'',unl:!!d.unlisted,sp:d.sp||null,sp0:d.sp0||null,price0:d.price0!=null?+d.price0:(+d.price||0),sc:d.sc||null,vars:d.vars||null,ic:d.ic||null,i:0,kind:d.kind||'',pieces:(d.pieces||[]).map(esc),saleLabel:esc(d.saleLabel||''),inPhoto:(d.inPhoto||[]).map(function(o){return {n:esc(o.n),sale:!!o.sale}}),builder:d.builder==null?null:!!d.builder,focus:d.focus||null};spClassify(p);if(d.cos){p.cos=d.cos;p.unl=true;p.builder=false}
 p.n=p.name;p.cat=p.category;p.sub=p.subcategory;p.st=p.style;p.br=p.brand;P[p.id]=p});
 // 'hide demo products' only applies once real products exist, and the catalogue can never end up empty
 var mine=(CAT.products||[]).filter(function(d){return !P0[d.id]&&d.published!==false&&d.category&&d.styles&&d.styles.length});
@@ -1295,12 +1295,12 @@ return '<div class="w pg" style="max-width:860px">'
 +'</div>'}
 
 function render(){var p=decodeURIComponent(location.hash.slice(1)||'/').split('/'),r=p[1]||'',a=p[2];
-var map={'':home,sell:pgSell,gacha:gacha,discover:discover,style:function(){return sty(a)},builder:function(){if(window.tbBuilder&&!S.bman&&!S.am)return tbBuilder();var r=builder();return window.tbManualBar&&!S.am?r.replace('<div class="w pg">','<div class="w pg">'+tbManualBar()):r},add:function(){S.am=true;history.replaceState(null,'','#/builder');return builder()},outfits:outfits,favs:favs,closet:function(){return window.sfCloset?sfCloset():favs()},swipe:function(){return window.sfSwipe?sfSwipe(a):home()},feed:function(){window.SFK=a&&STY[decodeURIComponent(a)]?decodeURIComponent(a):null;var L=window.sfOrder?sfOrder():[];return L.length&&window.sfSwipe?sfSwipe(L[0].id):home()},diag:diag,admin:adm,partner:pcPage,profile:profile,login:pgLogin,signup:pgSignup,forgot:pgForgot,reset:pgReset,product:function(){return prod(a)},shop:function(){return window.slShop?slShop(a):home()},look:function(){return look(a)},l:function(){return window.slLook?slLook(a,p[3]):home()},cart:function(){return shCart()},checkout:function(){return shCheckout()},orders:function(){return shOrders()},order:function(){return shOrder(a)},legal:function(){return lgPage(a)},label:function(){return pgLabel(a)}};
+var map={'':home,sell:pgSell,gacha:gacha,discover:discover,style:function(){return sty(a)},builder:function(){if(window.tbBuilder&&!S.bman&&!S.am)return tbBuilder();var r=builder();return window.tbManualBar&&!S.am?r.replace('<div class="w pg">','<div class="w pg">'+tbManualBar()):r},add:function(){S.am=true;history.replaceState(null,'','#/builder');return builder()},outfits:outfits,favs:favs,closet:function(){return window.sfCloset?sfCloset():favs()},swipe:function(){return window.sfSwipe?sfSwipe(a):home()},feed:function(){window.SFK=a&&STY[decodeURIComponent(a)]?decodeURIComponent(a):null;var L=window.sfOrder?sfOrder():[];return L.length&&window.sfSwipe?sfSwipe(L[0].id):home()},diag:diag,admin:adm,partner:pcPage,profile:profile,login:pgLogin,signup:pgSignup,forgot:pgForgot,reset:pgReset,product:function(){return prod(a)},cosplay:function(){return window.cpZone?cpZone(a):home()},shop:function(){return window.slShop?slShop(a):home()},look:function(){return look(a)},l:function(){return window.slLook?slLook(a,p[3]):home()},cart:function(){return shCart()},checkout:function(){return shCheckout()},orders:function(){return shOrders()},order:function(){return shOrder(a)},legal:function(){return lgPage(a)},label:function(){return pgLabel(a)}};
 S.d.it=okIds(S.d.it);S.o.forEach(function(o){o.it=okIds(o.it)});if(r=='partner'&&ME===null&&!window.PCH&&window.claude){window.PCH=true;pcIdentity()}
 if(r=='admin'&&ADM===null&&!window.CHK&&window.claude){window.CHK=true;recheck().then(function(){window.CHK=false})}
 var was=document.body.classList.contains('adm'),isA=r=='admin';document.body.classList.toggle('adm',isA);document.body.classList.toggle('au-on',['login','signup','forgot','reset'].indexOf(r)>-1);if(isA&&!was){document.body.classList.add('adm-in');setTimeout(function(){document.body.classList.remove('adm-in')},1400)}
 $('#app').innerHTML=(map[r]||home)();var NV=shNav(),NC=NV.filter(function(l){return l[0]=='#/cart'}),NM=[['#/gacha','Gacha'],['#/profile','Profile']].concat(NV.filter(function(l){return l[0]!='#/cart'}));
-$('#nl').innerHTML=[['#/','Home'],['#/feed','Feed'],['#/discover','Discover'],['#/builder','Builder'],['#/closet','My closet']].concat(NC).map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'<details class="nmore"><summary aria-label="'+tx('More')+'">⋯ '+tx('More')+'</summary><div>'+NM.map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'</div></details>';
+$('#nl').innerHTML=[['#/','Home'],['#/feed','Feed'],['#/discover','Discover'],['#/cosplay','Cosplay'],['#/builder','Builder'],['#/closet','My closet']].concat(NC).map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'<details class="nmore"><summary aria-label="'+tx('More')+'">⋯ '+tx('More')+'</summary><div>'+NM.map(function(l){return '<a href="'+l[0]+'">'+tx(l[1])+'</a>'}).join('')+'</div></details>';
 document.querySelectorAll('.nl a').forEach(function(l){l.classList.toggle('on',l.getAttribute('href').slice(2)==(r=='add'?'builder':r))});
 var R=$('#ring');if(R){RR=innerWidth<700?380:540;R.style.perspective=RR+'px'}var bd=$('#mb'),sc=bd?bd.scrollTop:0;$('#md').innerHTML=CF?cfModal():(S.am?am():(S.q&&P[S.q]?qm(S.q):''));document.body.style.overflow=(S.am||S.q||CF)?'hidden':'';bd=$('#mb');if(bd)bd.scrollTop=S.rs?0:sc;S.rs=0;i18n(r);if(r=='diag')setTimeout(diagRun,500)}
 window.addEventListener('hashchange',function(){S.q=null;S.am=false;window.scrollTo(0,0);$('#nav').classList.remove('o');render()});
@@ -1459,11 +1459,11 @@ r[1].data.forEach(function(s){st[s.id]=s});window.BF_ST=st;r[3].data.forEach(fun
 r[2].data.forEach(function(x){if(sn[x.style_slug])(ps[x.product_id]=ps[x.product_id]||[]).push(sn[x.style_slug])});
 r[5].data.forEach(function(x){var u=svImgUrl('product-images',x.storage_path);if(u)(im[x.product_id]=im[x.product_id]||[]).push(u)});
 Object.keys(st).forEach(function(k){parts.push({id:'sb:'+k,name:sbTxt(st[k].name,80),store:sbTxt(st[k].name,80),status:'Active',website:sbTxt(st[k].website,500),logo:''})});
-r[0].data.forEach(function(d){var s=st[d.store_id],cat=cn[d.category_slug],sty=ps[d.id];if(!s||!cat||!sty||!sty.length)return;   // needs an active store, a known category and at least one known style
+r[0].data.forEach(function(d){var s=st[d.store_id],cat=cn[d.category_slug],sty=ps[d.id];if((!sty||!sty.length)&&window.cpIsCat&&cpIsCat(d.category_slug))sty=['Cosplay'];if(!s||!cat||!sty||!sty.length)return;   // needs an active store, a known category and at least one known style
 var id=typeof d.legacy_id=='string'&&/^[\w\-:.]{1,80}$/.test(d.legacy_id)?d.legacy_id:d.id,a=d.attributes&&typeof d.attributes=='object'?d.attributes:{};
 map[id]=d.id;
 docs.push({id:id,name:sbTxt(d.name,120),styles:sty,category:cat,subcategory:esc(sbTxt(a.subcategory,60)),gender:G[d.gender]||'Unisex',price:bfAdd(d.price_amount,d.store_id),price0:+d.price_amount||0,originalPrice:bfAdd(a.original_price,d.store_id),
-brand:sbTxt(a.brand,80),productUrl:sbTxt(d.product_url,600),description:sbTxt(d.description,2000),color:sbTxt(a.color,40),sizes:sbArr(a.sizes,12),sp:window.szSan?bfSp(szSan(a.size_prices),d.store_id):null,sp0:window.szSan?szSan(a.size_prices):null,sc:window.szChartSan?szChartSan(a.size_chart):null,tags:sbArr(a.tags,40),kind:a.kind=='set'?'set':(a.kind=='piece'?'piece':''),pieces:sbArr(a.pieces,8),saleLabel:typeof a.sale_label=='string'?a.sale_label.slice(0,40):'',inPhoto:Array.isArray(a.in_photo)?a.in_photo.slice(0,10).filter(function(o){return o&&typeof o.n=='string'}).map(function(o){return {n:o.n.slice(0,60),sale:o.sale===true}}):[],builder:typeof a.builder=='boolean'?a.builder:null,focus:(function(f){if(!f||typeof f!='object'||!(+f.ar>0)||!Array.isArray(f.polys))return null;var ok=function(v){return typeof v=='number'&&v>=0&&v<=1};var ps=f.polys.slice(0,4).map(function(q){return Array.isArray(q)?q.slice(0,40).filter(function(pt){return Array.isArray(pt)&&ok(pt[0])&&ok(pt[1])}).map(function(pt){return [+pt[0],+pt[1]]}):[]}).filter(function(q){return q.length>=3});return ps.length?{ar:+f.ar,polys:ps}:null})(a.focus),unlisted:a.unlisted===true,cutout:typeof a.cutout=='string'&&/^\/assets\/cut\/[\w\-]+\.(webp|png)$/.test(a.cutout)?a.cutout:typeof a.cutout=='string'&&/^[\w\-./]+$/.test(a.cutout)&&a.cutout.indexOf('..')<0?SB_URL+'/storage/v1/object/public/product-images/'+a.cutout:'',
+brand:sbTxt(a.brand,80),productUrl:sbTxt(d.product_url,600),description:sbTxt(d.description,2000),color:sbTxt(a.color,40),sizes:sbArr(a.sizes,12),sp:window.szSan?bfSp(szSan(a.size_prices),d.store_id):null,sp0:window.szSan?szSan(a.size_prices):null,sc:window.szChartSan?szChartSan(a.size_chart):null,tags:sbArr(a.tags,40),kind:a.kind=='set'?'set':(a.kind=='piece'?'piece':''),cos:window.cpSan?cpSan(a.cos,d.category_slug):null,pieces:sbArr(a.pieces,8),saleLabel:typeof a.sale_label=='string'?a.sale_label.slice(0,40):'',inPhoto:Array.isArray(a.in_photo)?a.in_photo.slice(0,10).filter(function(o){return o&&typeof o.n=='string'}).map(function(o){return {n:o.n.slice(0,60),sale:o.sale===true}}):[],builder:typeof a.builder=='boolean'?a.builder:null,focus:(function(f){if(!f||typeof f!='object'||!(+f.ar>0)||!Array.isArray(f.polys))return null;var ok=function(v){return typeof v=='number'&&v>=0&&v<=1};var ps=f.polys.slice(0,4).map(function(q){return Array.isArray(q)?q.slice(0,40).filter(function(pt){return Array.isArray(pt)&&ok(pt[0])&&ok(pt[1])}).map(function(pt){return [+pt[0],+pt[1]]}):[]}).filter(function(q){return q.length>=3});return ps.length?{ar:+f.ar,polys:ps}:null})(a.focus),unlisted:a.unlisted===true,cutout:typeof a.cutout=='string'&&/^\/assets\/cut\/[\w\-]+\.(webp|png)$/.test(a.cutout)?a.cutout:typeof a.cutout=='string'&&/^[\w\-./]+$/.test(a.cutout)&&a.cutout.indexOf('..')<0?SB_URL+'/storage/v1/object/public/product-images/'+a.cutout:'',
 images:im[d.id]||[],image:(im[d.id]||[])[0]||'',published:true,available:true,partner:'sb:'+d.store_id,demo:!!s.is_demo})});
 SBC.map=map;SBC.n=docs.length;SBC.ready=true;SBC.stores=st;SBC.rv={};(r[9]&&r[9].data||[]).forEach(function(x){var e=SBC.rv[x.product_id]=SBC.rv[x.product_id]||{n:0,sum:0};e.n++;e.sum+=+x.rating});SBC.stock={};(r[8].data||[]).forEach(function(x){if(x&&typeof x.size=='string'&&x.qty>=0)(SBC.stock[x.product_id]=SBC.stock[x.product_id]||{})[x.size]=+x.qty});SBC.ord={};SBC.legal={};r[7].data.forEach(function(x){if(x.key=='orders'&&x.value&&typeof x.value=='object')SBC.ord=x.value;if(x.key=='legal'&&x.value&&typeof x.value=='object')SBC.legal=x.value});
 // styles, categories, outfits and settings from Supabase are the full list: built-in ones that are missing there are switched off
@@ -3970,6 +3970,169 @@ if(window.TX)Object.assign(TX,{'Swipe left and right to see more looks':'ปั�
  .pmk.j .pmi{animation:pmFly .7s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}@keyframes pmFly{from{transform:translate(var(--x),var(--y)) rotate(-50deg)}}
 }
 </style>
+<script>
+// ==================== COSPLAY zone (#/cosplay) ====================
+// Cosplay costumes, wigs and props are sold as whole characters, not pieces. They stay out of the builder, Discover,
+// style pages and the feed (p.unl + p.builder=false) and live in their own zone, searched by character / series.
+// Shop data lives in products.attributes.cos (no extra table). Categories: cosplay, cosplay-wigs, cosplay-props.
+(function(){
+var CPT={'cosplay':'costume','cosplay-wigs':'wig','cosplay-props':'prop'};
+function isCat(s){return /^cosplay(-|$)/.test(String(s||''))}
+window.cpIsCat=isCat;
+var MD=['ready','custom','rent'],INC=['costume','wig','prop','shoes','acc'],FIT=['standard','adjust','measure'];
+var L_MD={ready:'Ready to ship',custom:'Made to order',rent:'For rent'},
+ L_INC={costume:'Costume',wig:'Wig',prop:'Prop',shoes:'Shoes',acc:'Accessories'},
+ L_FIT={standard:'Standard sizes',adjust:'Size can be adjusted',measure:'Made to your measurements'},
+ L_TY={costume:'Costume',wig:'Wig',prop:'Prop'},
+ MAX={ch:60,se:60,lead:30,q:60,mat:150,loc:40,rent:300};
+function t(v,n){return typeof v=='string'?v.trim().slice(0,n):''}
+function arr(v,ok){return Array.isArray(v)?v.filter(function(x,i,a){return ok.indexOf(x)>-1&&a.indexOf(x)==i}):[]}
+window.cpSan=function(c,slug){if(!isCat(slug))return null;c=c&&typeof c=='object'?c:{};var rp=+c.rp;
+ return {ty:CPT[slug]||'costume',ch:t(c.ch,MAX.ch),se:t(c.se,MAX.se),inc:arr(c.inc,INC),md:arr(c.md,MD),fit:FIT.indexOf(c.fit)>-1?c.fit:'',lead:t(c.lead,MAX.lead),q:t(c.q,MAX.q),mat:t(c.mat,MAX.mat),loc:t(c.loc,MAX.loc),pick:c.pick===true?true:c.pick===false?false:null,rent:t(c.rent,MAX.rent),rp:rp>0&&rp<1e6?Math.round(rp):0}};
+
+// ---------- shop / admin product form ----------
+function cur(pre){var e=window.SV&&SV[pre];if(!e)return null;
+ if(!e._cpc){e.attrs=Object.assign({},e.attrs&&typeof e.attrs=='object'?e.attrs:{});var o=e.attrs.cos&&typeof e.attrs.cos=='object'?e.attrs.cos:{};
+  e.attrs.cos=Object.assign({},o,{inc:Array.isArray(o.inc)?o.inc.slice():[],md:Array.isArray(o.md)?o.md.slice():[]});e._cpc=1}
+ return e.attrs.cos}
+function fk(pre,f){return pre+'.cos.'+f}
+function tg(pre,f,v,lab,multi){var c=cur(pre),on=f=='pick'?c.pick===(v=='1'):multi?(c[f]||[]).indexOf(v)>-1:c[f]==v;
+ return '<button type="button" class="'+(on?'on':'')+'" data-cpt="'+pre+'|'+f+'|'+v+'|'+(multi?1:0)+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(tx(lab))+'</button>'}
+function grp(pre,f,lab,keys,L,multi){var k=fk(pre,f),b=svB(k);return '<div data-f="'+k+'"'+(b?' class="vbad"':'')+' style="margin:6px 0 12px"><p class="mu" style="margin:6px 0">'+esc(tx(lab))+'</p><div class="ch'+(b?' vgrp':'')+'" style="flex-wrap:wrap" role="group">'+keys.map(function(v){return tg(pre,f,v,L[v],multi)}).join('')+'</div>'+svFe(k)+'</div>'}
+function inp(pre,f,lab,ph,type){var c=cur(pre),k=fk(pre,f),v=c[f];return '<label class="fl'+(svB(k)?' vbad':'')+'" data-f="'+k+'"><span class="mu">'+esc(tx(lab))+'</span><input class="in" data-cp="'+pre+'|'+f+'" type="'+(type||'text')+'"'+(type=='number'?' min="0" step="1" inputmode="decimal"':' maxlength="'+MAX[f]+'"')+' value="'+esc(v==null||v===0?'':String(v))+'" placeholder="'+esc(tx(ph||''))+'">'+svFe(k)+'</label>'}
+function ta(pre,f,lab,ph){var c=cur(pre),k=fk(pre,f);return '<label class="fl'+(svB(k)?' vbad':'')+'" data-f="'+k+'"><span class="mu">'+esc(tx(lab))+'</span><textarea class="in ta" data-cp="'+pre+'|'+f+'" maxlength="'+MAX[f]+'" placeholder="'+esc(tx(ph||''))+'">'+esc(c[f]||'')+'</textarea>'+svFe(k)+'</label>'}
+window.cpForm=function(pre,e){if(!e||!isCat(e.category))return '';var c=cur(pre),ty=CPT[e.category]||'costume',md=c.md||[];
+ return '<div class="cd cpf"><h3 style="margin:0 0 2px">'+tx('Cosplay details')+'</h3><p class="mu" style="margin:0 0 10px">'+tx('Customers look for cosplay by character, so fill these in to be found.')+'</p>'
+ +inp(pre,'ch','Character name *','e.g. Marin Kitagawa')+inp(pre,'se','Series / game / movie','e.g. My Dress-Up Darling')
+ +grp(pre,'md','How do you sell it? (pick one or more) *',MD,L_MD,true)
+ +(ty=='costume'?grp(pre,'inc','What comes with it?',INC,L_INC,true):'')
+ +grp(pre,'fit','Sizing',FIT,L_FIT,false)
+ +(md.indexOf('custom')>-1?inp(pre,'lead','Making time *','e.g. 2–4 weeks'):'')
+ +inp(pre,'q','Queue / ready by (optional)','e.g. Taking orders for January events')
+ +(md.indexOf('rent')>-1?(md.length>1?inp(pre,'rp','Rent price (THB)','','number'):'<p class="mu" style="margin:0 0 8px">'+tx('You only rent this out, so the price above is the rent price.')+'</p>')+ta(pre,'rent','Rental terms *','Deposit, how many days, late return fee, damage, cancellation'):'')
+ +ta(pre,'mat','Materials and workmanship','Fabric, prop material, sewing details')
+ +inp(pre,'loc','Shop province','e.g. Bangkok')
+ +grp(pre,'pick','Pick-up at the shop',['1','0'],{'1':'Pick-up available','0':'Delivery only'},false)
+ +'</div>'};
+function hookForm(name,pre){var f=window[name];if(typeof f!='function')return;
+ window[name]=function(){var h=f.apply(this,arguments),e=SV[pre];if(!e||!isCat(e.category)||typeof h!='string')return h;
+  var mk='<div data-f="'+pre+'.styles"',i=h.indexOf(mk);if(i<0)return h;return h.slice(0,i)+cpForm(pre,e)+'<div hidden data-f="'+pre+'.styles"'+h.slice(i+mk.length)}}
+hookForm('svForm','ed');hookForm('saPForm','aed');
+var ck=window.svEdCheck;if(typeof ck=='function')window.svEdCheck=function(e,submit,pre){var err=ck.apply(this,arguments);if(!e||!isCat(e.category))return err;pre=pre||'ed';
+ err=err.filter(function(x){return x[0]!=pre+'.styles'});var c=cur(pre)||{},md=c.md||[];
+ if(submit){if(String(c.ch||'').trim().length<2)err.push([fk(pre,'ch'),'Enter the character name']);
+  if(!md.length)err.push([fk(pre,'md'),'Pick how you sell it']);
+  if(md.indexOf('custom')>-1&&!String(c.lead||'').trim())err.push([fk(pre,'lead'),'Enter how long making takes']);
+  if(md.indexOf('rent')>-1&&String(c.rent||'').trim().length<5)err.push([fk(pre,'rent'),'Write your rental terms'])}
+ return err};
+document.addEventListener('input',function(ev){var x=ev.target,k=x&&x.getAttribute&&x.getAttribute('data-cp');if(!k)return;var p=k.split('|'),c=cur(p[0]);if(!c)return;
+ c[p[1]]=p[1]=='rp'?(Math.round(+x.value)||0):x.value;svUnmark(fk(p[0],p[1]),x)});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cpt]');if(!b)return;ev.preventDefault();ev.stopPropagation();
+ var p=b.getAttribute('data-cpt').split('|'),c=cur(p[0]);if(!c)return;var f=p[1],v=p[2];
+ if(p[3]=='1'){var a=(c[f]||[]).slice(),i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);c[f]=a}
+ else if(f=='pick')c.pick=c.pick===(v=='1')?null:(v=='1');else c[f]=c[f]==v?'':v;
+ svUnmark(fk(p[0],f),b);var y=window.scrollY;render();window.scrollTo(0,y)},true);
+
+// ---------- product page ----------
+function row(k,v){return v?'<dt>'+esc(tx(k))+'</dt><dd>'+v+'</dd>':''}
+function pill(m){return '<span class="cpp cp-'+m+'">'+esc(tx(L_MD[m]))+'</span>'}
+function onlyRent(c){return c.md.length==1&&c.md[0]=='rent'}
+window.cpInfo=function(p){var c=p.cos;if(!c)return '';
+ var shop=p.partner&&p.partner.indexOf('sb:')==0?'#/shop/'+esc(p.partner.slice(3)):'';
+ return '<div class="cd cpinfo">'+(c.md.length?'<div class="cpmd">'+c.md.map(pill).join('')+'</div>':'')
+ +'<dl>'+row('Character',esc(c.ch))+row('Series',esc(c.se))
+ +row('Comes with',c.ty=='costume'&&c.inc.length?c.inc.map(function(x){return esc(tx(L_INC[x]))}).join(', '):'')
+ +row('Sizing',c.fit?esc(tx(L_FIT[c.fit])):'')+row('Making time',c.md.indexOf('custom')>-1?esc(c.lead):'')+row('Queue',esc(c.q))
+ +row('Rent price',c.md.indexOf('rent')>-1?(onlyRent(c)?esc(tx('The price above is the rent price')):(c.rp?m$(c.rp):'')):'')
+ +row('Materials',esc(c.mat))+row('Shop location',esc(c.loc)+(c.pick===true?' · '+esc(tx('Pick-up available')):c.pick===false?' · '+esc(tx('Delivery only')):''))+'</dl>'
+ +(c.md.indexOf('rent')>-1&&c.rent?'<div class="cprent"><b>'+tx('Rental terms')+'</b><p>'+esc(c.rent)+'</p></div>':'')
+ +(shop?'<a class="btn g s" href="'+shop+'" style="margin-top:10px">'+tx("See this shop's other work")+'</a>':'')+'</div>'};
+var pr0=window.prod;if(typeof pr0=='function')window.prod=function(id){var h=pr0.apply(this,arguments),p=window.P&&P[id];if(!p||!p.cos||typeof h!='string')return h;var c=p.cos;
+ h=h.replace(/<button class="btn g" data-a="add"[^>]*>[\s\S]*?<\/button>/,'');
+ h=h.replace(/<dt>Style<\/dt><dd>[\s\S]*?<\/dd>/,'<dt>'+tx('Zone')+'</dt><dd><a href="#/cosplay"><u>'+tx('Cosplay')+'</u></a></dd>');
+ var i=h.indexOf('</h1>');if(i>0&&(c.ch||c.se))h=h.slice(0,i+5)+'<p class="cpsub">'+esc(c.ch)+(c.ch&&c.se?' · ':'')+esc(c.se)+'</p>'+h.slice(i+5);
+ if(onlyRent(c)){var j=h.indexOf('<div class="pr">');if(j>0)h=h.slice(0,j)+'<p class="mu" style="margin:10px 0 -6px">'+tx('Rent price')+'</p>'+h.slice(j)}
+ var k=h.indexOf('<p style="margin-top:8px">');if(k>0){var e=h.indexOf('</p>',k);if(e>0)h=h.slice(0,e+4)+cpInfo(p)+h.slice(e+4)}
+ return h};
+
+// ---------- the zone ----------
+function all(){return Object.keys(P).map(function(k){return P[k]}).filter(function(p){return p&&p.cos&&p.available!==false})}
+function key(p){var c=p.cos;return (p.n+' '+c.ch+' '+c.se+' '+p.store).toLowerCase()}
+function priceTxt(p){var c=p.cos;return onlyRent(c)?m$(p.price)+' <span class="cpper">'+tx('rent')+'</span>':m$(p.price)}
+function card(p,q){var c=p.cos,u=p.image||p.cut||'',hit=!q||key(p).indexOf(q)>-1;
+ return '<div class="sfc sfpc cpc" data-s="'+esc(key(p))+'"'+(hit?'':' hidden')+'><div class="sfi sfpi"><a href="#/product/'+esc(p.id)+'" aria-label="'+p.n+'">'
+ +(u?'<img src="'+esc(u)+'" alt="'+p.n+'" loading="lazy">':'<div class="cpnoimg"><span>'+esc((c.ch||p.n).charAt(0))+'</span></div>')+'<span class="sftag">'+esc(tx(L_TY[c.ty]))+'</span></a></div>'
+ +'<a href="#/product/'+esc(p.id)+'"><div class="sfn"><b>'+esc(c.ch||p.n)+'</b><span class="mu" style="font-size:12px">'+esc(c.se)+(c.se?' · ':'')+p.store+'</span></div>'
+ +'<div class="cpmd">'+c.md.map(pill).join('')+'</div><div class="sfm"><span>'+(c.md.indexOf('custom')>-1&&c.lead?esc(tx('Making time'))+' '+esc(c.lead):'')+'</span><b>'+priceTxt(p)+'</b></div></a></div>'}
+function chip(attr,v,on,lab){return '<button type="button" class="'+(on?'on':'')+'" '+attr+'="'+esc(v)+'" aria-pressed="'+on+'">'+esc(tx(lab))+'</button>'}
+function shopCta(){return '<div class="cd cpcta"><h3>'+tx('Do you design and make cosplay?')+'</h3><p class="mu">'+tx('List your costumes free. Customers search by character and find your shop, and order with you directly.')+'</p><a class="btn" href="#/sell">'+tx('List your cosplay')+'</a></div>'}
+window.cpZone=function(a){var q=a?String(a).toLowerCase().trim():'',md=S.cpm||'all',ty=S.cpy||'all',A=all();
+ var L=A.filter(function(p){return (md=='all'||p.cos.md.indexOf(md)>-1)&&(ty=='all'||p.cos.ty==ty)});
+ var n={};A.forEach(function(p){var s=p.cos.se;if(s)n[s]=(n[s]||0)+1});var se=Object.keys(n).sort(function(x,y){return n[y]-n[x]}).slice(0,10);
+ var vis=L.filter(function(p){return !q||key(p).indexOf(q)>-1}).length;
+ return '<div class="w pg cpz"><section class="cph"><p class="cpk">COSPLAY</p><h1 class="h2">'+tx('Cosplay')+'</h1><p class="mu">'+tx('Search by character and buy straight from Thai shops that design and make the costumes.')+'</p>'
+ +'<input class="in cpq" id="cpq" type="search" enterkeyhint="search" placeholder="'+esc(tx('Search a character or series'))+'" value="'+esc(a?String(a):'')+'" autocomplete="off"></section>'
+ +(se.length?'<div class="ch cpse" style="flex-wrap:wrap">'+se.map(function(s){return chip('data-cps',s,q==s.toLowerCase(),s)}).join('')+'</div>':'')
+ +'<div class="ch" style="flex-wrap:wrap">'+[['all','All']].concat(MD.map(function(m){return[m,L_MD[m]]})).map(function(x){return chip('data-cpm',x[0],md==x[0],x[1])}).join('')+'</div>'
+ +'<div class="ch" style="flex-wrap:wrap;margin-top:6px">'+[['all','Everything'],['costume','Costumes'],['wig','Wigs'],['prop','Props']].map(function(x){return chip('data-cpy',x[0],ty==x[0],x[1])}).join('')+'</div>'
+ +(A.length?(L.length?'<div class="sfpin cpg" id="cpg">'+L.map(function(p){return card(p,q)}).join('')+'</div>':'')+'<p class="mu cpnone" id="cpnone"'+(vis?' hidden':'')+'>'+tx('No costume matches yet. Try another character name, or clear the filters.')+'</p>'
+  :'<div class="cd cpempty"><h3>'+tx('The first cosplay shops are coming')+'</h3><p class="mu">'+tx('We are inviting Thai shops that design and make their own costumes. Check back soon.')+'</p></div>')
+ +shopCta()+'</div>'};
+function filt(v){var q=String(v||'').toLowerCase().trim(),n=0;document.querySelectorAll('#cpg .cpc').forEach(function(el){var h=!q||el.getAttribute('data-s').indexOf(q)>-1;el.hidden=!h;if(h)n++});
+ var e=document.getElementById('cpnone');if(e)e.hidden=n>0||!document.getElementById('cpg')&&!q;
+ document.querySelectorAll('[data-cps]').forEach(function(b){var on=q&&b.getAttribute('data-cps').toLowerCase()==q;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on)});
+ try{history.replaceState(null,'','#/cosplay'+(v?'/'+encodeURIComponent(v):''))}catch(x){}}
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id=='cpq')filt(ev.target.value)});
+document.addEventListener('keydown',function(ev){if(ev.target&&ev.target.id=='cpq'&&ev.key=='Enter'){ev.preventDefault();ev.target.blur()}});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cpm],[data-cpy],[data-cps]');if(!b)return;ev.preventDefault();
+ if(b.hasAttribute('data-cps')){var v=b.getAttribute('data-cps'),i=document.getElementById('cpq'),off=b.classList.contains('on');if(i)i.value=off?'':v;filt(off?'':v);return}
+ if(b.hasAttribute('data-cpm'))S.cpm=b.getAttribute('data-cpm');else S.cpy=b.getAttribute('data-cpy');var y=window.scrollY;render();window.scrollTo(0,y)});
+
+var st=document.createElement('style');st.textContent=
+'.cph{position:relative;border-radius:24px;padding:26px 20px 20px;margin-bottom:14px;background:linear-gradient(135deg,#2a1747 0%,#5b2a86 45%,#d9488f 100%);color:#fff;overflow:hidden}'
++'.cph::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);pointer-events:none}'
++'.cph .h2{color:#fff;margin:2px 0 6px}.cph .mu{color:rgba(255,255,255,.85);margin:0 0 14px;max-width:520px}'
++'.cpk{font-size:12px;letter-spacing:.32em;font-weight:700;margin:0;opacity:.8}'
++'.cpq{width:100%;max-width:520px;border:0;background:rgba(255,255,255,.96);color:#1d1726;font-size:16px;padding:13px 16px;border-radius:14px}'
++'.cpq::placeholder{color:#8a8296;font-weight:400}.cpc .sfn{flex-direction:column;align-items:flex-start;gap:2px}'+'.cpse{margin:4px 0 6px}.cpg{margin-top:14px}.cpnone{margin:18px 4px}'
++'.cpmd{display:flex;flex-wrap:wrap;gap:4px;margin:4px 8px 2px}'
++'.cpp{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#f1ecfa;color:#5b2a86;white-space:nowrap}'
++'.cpp.cp-ready{background:#e7f6ee;color:#1e7a4b}.cpp.cp-custom{background:#fff1e3;color:#a4570b}.cpp.cp-rent{background:#eaf1ff;color:#2a56b4}'
++'.cpper{font-size:12px;font-weight:500;opacity:.7}'
++'.cpnoimg{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ede4fb,#fbe3ef)}'
++'.cpnoimg span{font-size:56px;font-weight:700;color:#8f5fc4;opacity:.55}'
++'.cpempty,.cpcta{padding:20px 18px;margin-top:16px}.cpempty h3,.cpcta h3{margin:0 0 4px}.cpcta .mu{margin:0 0 12px}'
++'.cpcta{background:linear-gradient(135deg,#faf5ff,#fff0f6)}'
++'.cpf{padding:14px 16px;margin:6px 0 14px;background:#faf7ff}'
++'.cpsub{margin:-4px 0 8px;color:#5b2a86;font-weight:600}'
++'.cpinfo{padding:14px 16px;margin:14px 0}.cpinfo .cpmd{margin:0 0 8px}.cpinfo dl{margin:0}'
++'.cprent{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f4f7ff}.cprent p{margin:4px 0 0;white-space:pre-line}';
+document.head.appendChild(st);
+
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({
+'Cosplay':'คอสเพลย์','Cosplay costume':'ชุดคอสเพลย์','Cosplay wig':'วิกคอสเพลย์','Cosplay prop':'พร็อพคอสเพลย์',
+'Cosplay details':'รายละเอียดคอสเพลย์','Customers look for cosplay by character, so fill these in to be found.':'ลูกค้าค้นหาคอสเพลย์จากชื่อตัวละคร กรอกส่วนนี้ให้ครบเพื่อให้ลูกค้าเจอชุดของร้าน',
+'Character name *':'ชื่อตัวละคร *','e.g. Marin Kitagawa':'เช่น Marin Kitagawa','Series / game / movie':'ชื่อเรื่อง / เกม / หนัง','e.g. My Dress-Up Darling':'เช่น My Dress-Up Darling',
+'How do you sell it? (pick one or more) *':'ขายแบบไหน (เลือกได้มากกว่า 1) *','Ready to ship':'พร้อมส่ง','Made to order':'สั่งตัด','For rent':'ให้เช่า',
+'What comes with it?':'ในชุดมีอะไรบ้าง','Costume':'ชุด','Wig':'วิก','Prop':'พร็อพ','Sizing':'ไซซ์',
+'Standard sizes':'ไซซ์มาตรฐาน','Size can be adjusted':'ปรับไซซ์ได้','Made to your measurements':'ตัดตามสัดส่วน',
+'Making time *':'ระยะเวลาตัด *','e.g. 2–4 weeks':'เช่น 2–4 สัปดาห์','Queue / ready by (optional)':'คิว / พร้อมใช้ภายใน (ไม่บังคับ)','e.g. Taking orders for January events':'เช่น รับคิวงานเดือนมกราคม',
+'Rent price (THB)':'ค่าเช่า (บาท)','You only rent this out, so the price above is the rent price.':'ชุดนี้ให้เช่าอย่างเดียว ราคาด้านบนคือค่าเช่า',
+'Rental terms *':'เงื่อนไขการเช่า *','Deposit, how many days, late return fee, damage, cancellation':'ค่ามัดจำ เช่ากี่วัน ค่าปรับคืนช้า ชุดเสียหาย การยกเลิก',
+'Materials and workmanship':'วัสดุและงานตัดเย็บ','Fabric, prop material, sewing details':'เนื้อผ้า วัสดุพร็อพ รายละเอียดการตัดเย็บ',
+'Shop province':'ร้านอยู่จังหวัด','e.g. Bangkok':'เช่น กรุงเทพฯ','Pick-up at the shop':'รับชุดที่ร้าน','Pick-up available':'รับที่ร้านได้','Delivery only':'จัดส่งเท่านั้น',
+'Enter the character name':'ใส่ชื่อตัวละคร','Pick how you sell it':'เลือกว่าขายแบบไหน','Enter how long making takes':'ใส่ระยะเวลาตัดชุด','Write your rental terms':'เขียนเงื่อนไขการเช่า',
+'Character':'ตัวละคร','Series':'เรื่อง','Comes with':'ในชุดมี','Making time':'ระยะเวลาตัด','Queue':'คิว','Rent price':'ค่าเช่า','The price above is the rent price':'ราคาด้านบนคือค่าเช่า',
+'Materials':'วัสดุ','Shop location':'ร้านอยู่ที่','Rental terms':'เงื่อนไขการเช่า',"See this shop's other work":'ดูผลงานอื่นของร้าน','Zone':'โซน','rent':'ค่าเช่า',
+'Search by character and buy straight from Thai shops that design and make the costumes.':'ค้นหาจากตัวละครที่ชอบ แล้วซื้อตรงกับร้านไทยที่ออกแบบและตัดชุดเอง',
+'Search a character or series':'ค้นหาชื่อตัวละครหรือชื่อเรื่อง','All':'ทั้งหมด','Everything':'ทุกประเภท','Costumes':'ชุด','Wigs':'วิก','Props':'พร็อพ',
+'No costume matches yet. Try another character name, or clear the filters.':'ยังไม่มีชุดที่ตรงกัน ลองค้นชื่อตัวละครอื่น หรือล้างตัวกรอง',
+'The first cosplay shops are coming':'ร้านคอสเพลย์ชุดแรกกำลังมา','We are inviting Thai shops that design and make their own costumes. Check back soon.':'เรากำลังชวนร้านไทยที่ออกแบบและตัดชุดเองมาร่วม แวะกลับมาดูเร็ว ๆ นี้',
+'Do you design and make cosplay?':'ร้านของคุณออกแบบและตัดชุดคอสเพลย์เองไหม','List your costumes free. Customers search by character and find your shop, and order with you directly.':'ลงชุดได้ฟรี ลูกค้าค้นหาจากชื่อตัวละครแล้วเจอร้านของคุณ และสั่งกับร้านโดยตรง','List your cosplay':'ลงชุดคอสเพลย์'});
+if(/^#\/(cosplay|product)/.test(location.hash)&&window.render)render();
+})();
+</script>
+
 <style id="mo-css">
 .mo-p{transition:transform .12s ease-out!important;transform:scale(.95)!important}
 .mo-up{transition:transform .45s cubic-bezier(.34,1.56,.64,1)!important}
