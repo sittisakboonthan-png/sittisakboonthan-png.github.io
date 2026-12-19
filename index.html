@@ -4209,6 +4209,101 @@ if(/^#\/discover/.test(location.hash)&&window.render)render();
 })();
 </script>
 
+<script>
+// ==================== HOME lower half v2 (2026-12-19) ====================
+// After the hero + Pinterest feed the page used to turn into plain info boxes. Now it keeps playing:
+// Style Playground (big swipe cards + "pick a style for me"), Lookbook (one big look + a swipe row, opens the full-screen feed),
+// Shop Radar (one card per real shop with its newest pieces), Play zone (random outfit / build your own) and What's next.
+// "How STYLE PLAY works" is dropped from home. The footer stays as it was. id="shopnow" stays (the hero button scrolls to it).
+(function(){
+var old=window.home;if(typeof old!='function')return;
+function cover(k){var y=STY[k];if(y&&y.cover)return sbImg(y.cover);var o=OUT.filter(function(x){return x.cover&&inSty(x,k)})[0];return o?sbImg(o.cover):''}
+function bgOf(k){var u=cover(k),y=STY[k]||{h:280};return u?'background-image:linear-gradient(180deg,rgba(12,10,18,0) 40%,rgba(12,10,18,.72)),url('+esc(u)+')':'background:linear-gradient(150deg,hsl('+y.h+' 62% 82%),hsl('+(y.h+30)+' 55% 55%))'}
+function nOf(k){return Object.keys(P).filter(function(i){return P[i]&&!P[i].unl&&(P[i].styles||[]).indexOf(k)>-1}).length}
+function head(kick,title,sub,right){return '<div class="hph"><div><p class="hpk">'+kick+'</p><h2>'+tx(title)+'</h2>'+(sub?'<p class="mu">'+tx(sub)+'</p>':'')+'</div>'+(right||'')+'</div>'}
+function styles(){var K=SK();if(!K.length)return '';
+ return '<section class="hp hpr">'+head('STYLE PLAYGROUND','Play with styles','Swipe through, then tap the one that feels like you.','<button type="button" class="hpbtn" data-hprand="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'+tx('Pick one for me')+'</button>')
+ +'<div class="hprow hpst">'+K.map(function(k,i){return '<a class="hpsc" href="#/style/'+esc(k)+'" data-k="'+esc(k)+'" style="'+bgOf(k)+';--i:'+i+'"><span class="hpn">0'+(i+1)+'</span><b>'+esc(dn(k))+'</b><small>'+nOf(k)+' '+tx('pieces')+'</small></a>'}).join('')+'</div></section>'}
+function lookbook(){var L=(window.uxBuyFirst||function(x){return x})(OUT.filter(function(o){return o.featured}).concat(OUT.filter(function(o){return !o.featured}))).filter(function(o){return o.cover});if(!L.length)return '';
+ var a=L[0],R=L.slice(1,9);
+ function ov(o,big){return '<div class="hpov"><b>'+esc(o.n)+'</b><span>'+esc(ocombo(o))+' · '+o.it.length+' '+tx('pieces')+'</span>'+(big?'<em>'+m$(tot(o.it))+'</em>':'')+'</div>'}
+ return '<section class="hp hpr">'+head('THE LOOKBOOK','Looks of the week','Tap a look to open it full screen and swipe to the next.','<a class="hpbtn g" href="#/feed">'+tx('Open feed')+'</a>')
+ +'<div class="hplb"><div class="hpbig">'+hr('o',a.id)+'<a href="#/swipe/'+esc(a.id)+'"><img src="'+esc(sbImg(a.cover))+'" alt="'+esc(a.n)+'" loading="lazy">'+ov(a,true)+'<span class="hpai">'+tx('AI illustration')+'</span></a></div>'
+ +(R.length?'<div class="hprow hplr">'+R.map(function(o){return '<div class="hplc">'+hr('o',o.id)+'<a href="#/swipe/'+esc(o.id)+'"><img src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" loading="lazy">'+ov(o,false)+'</a></div>'}).join('')+'</div>':'')+'</div></section>'}
+function shops(){var G={},O=[];Object.keys(P).map(function(i){return P[i]}).filter(function(p){return p&&shReal(p)&&!p.unl&&(p.image||p.cut)}).forEach(function(p){var k=p.partner||p.store;if(!G[k]){G[k]=[];O.push(k)}G[k].push(p)});if(!O.length)return '';
+ return '<section class="hp hpr" id="shopnow">'+head('SHOP RADAR','New from shops','Real Thai shops on STYLE PLAY, with their newest pieces.','<a class="hpbtn g" href="#/discover">'+tx('See all')+'</a>')
+ +'<div class="hprow hpsr">'+O.slice(0,10).map(function(k){var L=G[k],p0=L[0],sid=p0.partner&&p0.partner.indexOf('sb:')==0?p0.partner.slice(3):'',url=sid&&window.slShop?'#/shop/'+esc(sid):'#/product/'+esc(p0.id);
+  return '<div class="hpshop"><a class="hpsh" href="'+url+'"><span class="hplogo">'+(p0.storeLogo?'<img src="'+esc(sbImg(p0.storeLogo))+'" alt="">':esc(String(p0.store||'S').replace(/&[^;]+;/g,'').charAt(0).toUpperCase()))+'</span><span><b>'+p0.store+'</b><small>'+L.length+' '+tx('items')+'</small></span><i class="hpnew">NEW</i></a>'
+  +'<div class="hpps">'+L.slice(0,3).map(function(p){return '<a href="#/product/'+esc(p.id)+'" aria-label="'+p.n+'"><img src="'+esc(p.image||p.cut)+'" alt="'+p.n+'" loading="lazy"><span>'+m$(p.price)+'</span></a>'}).join('')+'</div>'
+  +'<a class="hpgo" href="'+url+'">'+tx('Visit shop')+'</a></div>'}).join('')+'</div></section>'}
+function play(){var C=OUT.filter(function(o){return o.cover}).slice(0,3);
+ return '<section class="hp hpr">'+head('PLAY','Not sure what to wear?','')
+ +'<div class="hpplay"><a class="hpt hpt1" href="#/gacha"><div class="hpfan">'+C.map(function(o,i){return '<img src="'+esc(sbImg(o.cover))+'" alt="" style="--r:'+(i-1)*12+'deg;--x:'+(i-1)*34+'%">'}).join('')+'</div><b>'+tx('Random outfit')+'</b><span>'+tx('One tap, one surprise look. Keep tapping until one feels like you.')+'</span></a>'
+ +'<a class="hpt hpt2" href="#/builder"><div class="hpgrid"><i></i><i></i><i></i><i></i></div><b>'+tx('Build your own look')+'</b><span>'+tx('Mix pieces from different shops and styles into one outfit.')+'</span></a></div></section>'}
+function next(){var F=[['AI STYLIST','AI Stylist','Tell it where you are going, get a look.'],['TRY-ON','Virtual try-on','See an outfit on someone like you.'],['AVATAR','Avatar dress-up','Dress your own avatar with real pieces.'],['MBTI','Style by MBTI','Find the style that matches your type.']];
+ return '<section class="hp hpr">'+head("WHAT'S NEXT",'Coming to STYLE PLAY','')+'<div class="hprow hpnx">'+F.map(function(f,i){return '<div class="hpf hpf'+i+'"><span class="hpw">'+f[0]+'</span><i class="hpsoon">'+tx('Coming soon')+'</i><b>'+tx(f[1])+'</b><p>'+tx(f[2])+'</p></div>'}).join('')+'</div></section>'}
+window.home=function(){var h=old.apply(this,arguments);if(typeof h!='string')return h;
+ var i=h.indexOf('<section class="sec w"><div class="sh"><h2>Popular styles'),j=h.indexOf('<footer>');if(i<0||j<i)return h;
+ return h.slice(0,i)+'<div class="hpz">'+styles()+lookbook()+shops()+play()+next()+'</div>'+h.slice(j)};
+// "pick one for me": spin through the cards, land on one, then open it
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-hprand]');if(!b)return;e.preventDefault();
+ var C=[].slice.call(document.querySelectorAll('.hpsc'));if(!C.length)return;var win=Math.floor(Math.random()*C.length),n=C.length*2+win,k=0,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ b.disabled=true;function step(){C.forEach(function(c){c.classList.remove('hpon')});var c=C[k%C.length];c.classList.add('hpon');try{c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}catch(x){}
+  if(k>=n||RM){c.classList.add('hpwin');setTimeout(function(){location.hash='#/style/'+c.getAttribute('data-k')},900);return}k++;setTimeout(step,70+k*k*1.6)}
+ step()});
+// reveal each block as it scrolls in
+var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('hpin');io.unobserve(x.target)}})},{rootMargin:'0px 0px -12% 0px'}):null;
+new MutationObserver(function(){document.querySelectorAll('.hpr:not(.hpw8)').forEach(function(s){s.classList.add('hpw8');if(io)io.observe(s);else s.classList.add('hpin')})}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+var css=document.createElement('style');css.textContent=
+'.hpz{padding:10px 0 30px}.hp{max-width:1200px;margin:0 auto 46px}'
++'.hph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 16px 12px}.hph h2{margin:2px 0 2px;font-size:24px;line-height:1.2}.hph .mu{margin:0;font-size:14px}'
++'.hpk{margin:0;font-size:11px;letter-spacing:.3em;font-weight:700;color:#d9488f}'
++'.hpbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-size:13.5px;font-weight:700;background:#121016;color:#fff;white-space:nowrap}.hpbtn.g{background:#fff;color:#121016;border:1px solid #dcd7e6}.hpbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hpbtn:disabled{opacity:.6}'
++'.hprow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 14px;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch}.hprow::-webkit-scrollbar{display:none}.hprow>*{scroll-snap-align:start;flex:none}'
++'.hpsc{position:relative;width:min(58vw,230px);aspect-ratio:3/4;border-radius:22px;background-size:cover;background-position:center;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;overflow:hidden;box-shadow:0 10px 30px rgba(30,20,50,.16);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}'
++'.hpsc b{font-size:26px;line-height:1.05;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.35)}.hpsc small{opacity:.85;font-size:12.5px;margin-top:3px}.hpn{position:absolute;top:12px;left:14px;font-size:12px;font-weight:800;letter-spacing:.1em;opacity:.85}'
++'.hpsc.hpon{transform:scale(1.04);box-shadow:0 0 0 3px #fff,0 0 0 6px #d9488f,0 16px 36px rgba(217,72,143,.35)}.hpsc.hpwin{animation:hpWin .9s cubic-bezier(.34,1.56,.64,1)}'
++'.hplb{display:flex;flex-direction:column;gap:12px}.hpbig{position:relative;margin:0 16px;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(30,20,50,.18)}.hpbig img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}'
++'.hpbig .hr,.hplc .hr{position:absolute;right:12px;top:12px;z-index:2}'
++'.hpov{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 16px;background:linear-gradient(transparent,rgba(12,10,18,.78));color:#fff;display:flex;flex-direction:column;gap:2px}.hpov b{font-size:22px}.hpov span{font-size:13px;opacity:.85}.hpov em{font-style:normal;font-weight:800;font-size:18px;margin-top:4px}'
++'.hpai{position:absolute;right:12px;bottom:10px;font-size:10px;color:rgba(255,255,255,.75)}'
++'.hplc{position:relative;width:min(42vw,190px);border-radius:18px;overflow:hidden}.hplc img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.hplc .hpov{padding:40px 12px 12px}.hplc .hpov b{font-size:15px}.hplc .hpov span{font-size:11.5px}'
++'@media(min-width:800px){.hplb{flex-direction:row;align-items:stretch;padding:0 16px}.hpbig{margin:0;flex:0 0 44%}.hpbig img{height:100%}.hplr{flex-wrap:wrap;overflow:visible;padding:0;scroll-snap-type:none;align-content:flex-start}.hplc{width:calc(33.3% - 8px)}}'
++'.hpshop{width:min(84vw,360px);background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(30,20,50,.08);border:1px solid #efeaf6}'
++'.hpsh{display:flex;align-items:center;gap:10px}.hpsh>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.hpsh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hpsh small{color:var(--mu);font-size:12px}'
++'.hplogo{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#d9488f,#8d55c7);overflow:hidden}.hplogo img{width:100%;height:100%;object-fit:cover}'
++'.hpnew{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:4px 8px;border-radius:999px;background:#121016;color:#fff}'
++'.hpps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.hpps a{position:relative;display:block;border-radius:14px;overflow:hidden;background:#f4f2f8}.hpps img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.hpps span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 7px}'
++'.hpgo{display:block;text-align:center;font-weight:700;font-size:14px;padding:10px;border-radius:14px;background:#f4f1fa}'
++'.hpplay{display:grid;grid-template-columns:1fr;gap:12px;padding:0 16px}@media(min-width:700px){.hpplay{grid-template-columns:1fr 1fr}}'
++'.hpt{position:relative;overflow:hidden;border-radius:24px;padding:18px;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff}.hpt b{font-size:22px;position:relative}.hpt span{position:relative;font-size:13.5px;opacity:.9;max-width:300px}'
++'.hpt1{background:linear-gradient(150deg,#21152f,#8d55c7 70%,#e7a9d4)}.hpt2{background:linear-gradient(150deg,#ff9a6b,#d9488f 60%,#5b2a86)}'
++'.hpfan{position:absolute;top:16px;left:50%;width:120px;height:150px}.hpfan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;border:3px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.3);transform:translateX(calc(-50% + var(--x))) rotate(var(--r))}'
++'.hpgrid{position:absolute;top:18px;right:18px;display:grid;grid-template-columns:repeat(2,52px);gap:8px}.hpgrid i{height:52px;border-radius:14px;background:rgba(255,255,255,.28);border:2px dashed rgba(255,255,255,.7)}'
++'.hpf{position:relative;overflow:hidden;width:min(64vw,250px);min-height:190px;border-radius:22px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.hpf b{position:relative;font-size:18px}.hpf p{position:relative;margin:0;font-size:13px;opacity:.88}'
++'.hpw{position:absolute;left:14px;top:12px;font-size:30px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.5);white-space:nowrap}'
++'.hpsoon{position:relative;align-self:flex-start;margin-bottom:6px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;background:rgba(255,255,255,.92);color:#121016;padding:3px 8px;border-radius:999px}'
++'.hpf0{background:linear-gradient(150deg,#121016,#3b2f87)}.hpf1{background:linear-gradient(150deg,#3b2f87,#d9488f)}.hpf2{background:linear-gradient(150deg,#d9488f,#ffb347)}.hpf3{background:linear-gradient(150deg,#5b2a86,#e7a9d4)}'
++'@media (prefers-reduced-motion:no-preference){'
++' .hpr{opacity:0;transform:translateY(26px);transition:opacity .7s ease-out,transform .8s cubic-bezier(.2,.8,.2,1)}.hpr.hpin{opacity:1;transform:none}'
++' .hpr .hpsc,.hpr .hpshop,.hpr .hpf,.hpr .hplc{opacity:0;transform:translateX(40px)}.hpr.hpin .hpsc,.hpr.hpin .hpshop,.hpr.hpin .hpf,.hpr.hpin .hplc{opacity:1;transform:none;transition:opacity .6s ease-out,transform .7s cubic-bezier(.2,.8,.2,1)}'
++' .hpr.hpin .hprow>*:nth-child(2){transition-delay:.08s}.hpr.hpin .hprow>*:nth-child(3){transition-delay:.16s}.hpr.hpin .hprow>*:nth-child(4){transition-delay:.24s}.hpr.hpin .hprow>*:nth-child(n+5){transition-delay:.3s}'
++' .hpbig img{transition:transform 6s ease-out}.hpr.hpin .hpbig img{transform:scale(1.06)}'
++' .hpfan img{animation:hpFan 3.4s ease-in-out infinite;animation-delay:calc(var(--x) * 0.01s)}@keyframes hpFan{0%,100%{transform:translateX(calc(-50% + var(--x))) rotate(var(--r))}50%{transform:translateX(calc(-50% + var(--x) * 1.25)) rotate(calc(var(--r) * 1.5)) translateY(-6px)}}'
++' .hpgrid i{animation:hpPop 2.8s ease-in-out infinite}.hpgrid i:nth-child(2){animation-delay:.35s}.hpgrid i:nth-child(3){animation-delay:.7s}.hpgrid i:nth-child(4){animation-delay:1.05s}@keyframes hpPop{0%,70%,100%{background:rgba(255,255,255,.18)}35%{background:rgba(255,255,255,.85)}}'
++' .hpnew{animation:hpBlink 2.2s ease-in-out infinite}@keyframes hpBlink{50%{background:#d9488f}}'
++' @keyframes hpWin{0%{transform:scale(1.04)}40%{transform:scale(1.12) rotate(-2deg)}100%{transform:scale(1.04)}}'
++'}';
+document.head.appendChild(css);
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Play with styles':'เล่นกับสไตล์','Swipe through, then tap the one that feels like you.':'ปัดดูให้ทั่ว แล้วแตะสไตล์ที่ใช่คุณ','Pick one for me':'สุ่มให้หน่อย',
+'Looks of the week':'ลุคเด่นประจำสัปดาห์','Tap a look to open it full screen and swipe to the next.':'แตะลุคเพื่อดูเต็มจอ แล้วปัดไปลุคถัดไป','Open feed':'เปิดฟีด',
+'New from shops':'ของใหม่จากร้าน','Real Thai shops on STYLE PLAY, with their newest pieces.':'ร้านไทยตัวจริงบน STYLE PLAY กับชิ้นใหม่ล่าสุด','See all':'ดูทั้งหมด','Visit shop':'ไปที่ร้าน','items':'ชิ้น','pieces':'ชิ้น',
+'Not sure what to wear?':'ยังไม่รู้จะใส่อะไรดี?','Random outfit':'สุ่มชุดให้ฉัน','One tap, one surprise look. Keep tapping until one feels like you.':'แตะครั้งเดียวได้ลุคเซอร์ไพรส์ แตะไปเรื่อย ๆ จนเจอที่ใช่','Build your own look':'สร้างลุคของคุณเอง','Mix pieces from different shops and styles into one outfit.':'จับคู่ชิ้นจากหลายร้านหลายสไตล์ให้เป็นลุคเดียว',
+'Coming to STYLE PLAY':'กำลังจะมาใน STYLE PLAY','Coming soon':'เร็ว ๆ นี้','AI Stylist':'สไตลิสต์ AI','Tell it where you are going, get a look.':'บอกว่าจะไปไหน แล้วรับลุคที่ใช่','Virtual try-on':'ลองชุดเสมือนจริง','See an outfit on someone like you.':'ดูชุดบนคนที่หุ่นคล้ายคุณ','Avatar dress-up':'แต่งตัวอวาตาร์','Dress your own avatar with real pieces.':'แต่งอวาตาร์ของคุณด้วยเสื้อผ้าจริง','Style by MBTI':'สไตล์ตาม MBTI','Find the style that matches your type.':'หาสไตล์ที่เข้ากับนิสัยของคุณ'});
+if(/^#\/?$/.test(location.hash||'#/')&&window.render)render();
+})();
+</script>
+
 <style id="mo-css">
 .mo-p{transition:transform .12s ease-out!important;transform:scale(.95)!important}
 .mo-up{transition:transform .45s cubic-bezier(.34,1.56,.64,1)!important}
