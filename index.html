@@ -569,7 +569,7 @@ function qfld(l,k,t){return '<label class="fl"><span class="mu">'+l+'</span><inp
 var PTERMS_V='2026-11-30';var PTERMS='<details class="mu" style="margin:6px 0 10px"><summary>Partner Terms (summary)</summary><ol style="margin:8px 0 0 18px;line-height:1.5"><li>Your shop is the seller: you are responsible for your products, prices, shipping, refunds and taxes.</li><li>Customers pay your shop directly by PromptPay. Confirm a payment only after the money is in your account.</li><li>Ship with a real tracking number within the ship-by time set by STYLE PLAY (3 days by default).</li><li>Listing is free and STYLE PLAY takes nothing from your prices. Customers pay a STYLE PLAY service fee (5% by default) on top of your price; it arrives in your account with the order and you pass it on to STYLE PLAY by monthly statement for completed orders. Overdue statements pause your shop until paid.</li><li>Use customers\' details only to deliver and support their orders.</li><li>Product names, prices, images and stock must be accurate. Infringing or illegal items may be removed.</li></ol><p style="margin:8px 0 0"><a href="#/legal/shop" target="_blank" rel="noopener"><u>Read the full Shop Agreement</u></a> (Thai)</p></details>';
 function pvHost(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}}
 function pvCheck(pr){var w=pvHost(pr.website),l=pvHost(pr.storeLink),same=w&&l&&(l==w||l.slice(-w.length-1)=='.'+w||w.slice(-l.length-1)=='.'+l),C=[[/^https:\/\//i.test(pr.website||''),'Website uses https'],[!pr.storeLink||!!same,'Store link is on the same domain as the website'+(pr.storeLink&&!same?' ('+(l||'?')+' vs '+(w||'?')+')':'')],[!!String(pr.email||'').trim(),'Contact email provided'],[!!String(pr.legalName||'').trim()&&!!String(pr.taxId||'').trim(),'Registered name and Tax ID provided'],[!!pr.termsAccepted,'Partner Terms accepted'+(pr.termsAt?' · '+new Date(pr.termsAt).toLocaleDateString():'')],[!!pr.imageRights,'Product image permission given']];
-return '<p class="mu" style="margin-top:10px">Verification checklist <span class="mu">(a helper only — still confirm the Tax ID with the official registry)</span></p><div style="margin-bottom:14px;line-height:1.6">'+C.map(function(c){return '<div>'+(c[0]?'✅':'⚠️')+' '+esc(c[1])+'</div>'}).join('')+'</div>'}
+return '<p class="mu" style="margin-top:10px">Verification checklist <span class="mu">(a helper only — still confirm the Tax ID with the official registry)</span></p><div style="margin-bottom:14px;line-height:1.6">'+C.map(function(c){return '<div>'+(c[0]?'✓':'!')+' '+esc(c[1])+'</div>'}).join('')+'</div>'}
 function pcProfile(setup){if(!EPF){var d=lsLoad('pf'+ME.id);EPFR=!!d;EPF=d||Object.assign({name:'',legalName:'',taxId:'',desc:'',website:'',email:'',phone:'',social:'',storeLink:'',logo:'',imageRights:false,termsAccepted:false},PCU||{})}
 return '<div class="cd" style="padding:20px;max-width:640px">'+(EPFR?'<p class="mu" style="margin-bottom:10px">Your unsaved changes were restored.</p>':'')+(EPF.err&&EPF.err.length?'<p class="bdg2" style="display:block;white-space:normal;margin-bottom:12px">Please complete: '+esc(EPF.err.join(', '))+'</p>':'')+pfld('Store / Brand name','name')+pfld('Registered business name (as on your registration)','legalName')+pfld('Business registration / Tax ID','taxId')+'<label class="fl"><span class="mu">Store description</span><textarea class="in ta" data-p="desc">'+esc(EPF.desc||'')+'</textarea></label>'+pfld('Website','website','url')+pfld('Contact email','email','email')+pfld('Contact phone','phone')+pfld('Social media','social')+pfld('Store link (where your products are sold)','storeLink','url')+(EPF.logo?'<img class="pv" src="/_blob/'+EPF.logo+'" alt="">':'')+(UP?'<label class="btn g s" style="cursor:pointer;margin:0 0 12px">'+(EPF.logo?'Replace logo':'Upload logo')+'<input type="file" id="plg" accept="image/*" hidden></label>':'')+(EPF.logo?'<button type="button" class="btn d s" data-a="pc_rmlogo" style="margin:0 0 12px 8px">Remove logo</button>':'')
 +'<div class="rw" style="margin-left:0"><label><input type="checkbox" data-p="imageRights"'+(EPF.imageRights?' checked':'')+'> I confirm STYLE PLAY may show my product images</label></div>'+PTERMS+'<div class="rw" style="margin-left:0"><label><input type="checkbox" data-p="termsAccepted"'+(EPF.termsAccepted?' checked':'')+'> I have read and accept the STYLE PLAY Partner Terms</label></div><div class="rw" style="margin-left:0"><button class="btn g" data-a="pc_prof">Save Profile</button>'+(setup?'<button class="btn" data-a="pc_apply">Submit Partner Application</button>':'')+'</div></div>'}
@@ -2885,7 +2885,7 @@ var MN_ST={ok:['Done','#c8f0d2'],check:['Checking slip','#fde7b0'],wait:['Waitin
 function mnPill(r){var s=MN_ST[r.st]||MN_ST.wait,l=s[0];if(r.k=='pay'&&r.st=='check')l='Shop is checking';if(r.k=='com'&&r.st=='check')l='Slip sent · waiting for STYLE PLAY';if(r.k=='ref'&&r.st=='need')l='Refund slip needed';
 return '<span class="sp2" style="background:'+s[1]+';font-size:12px">'+esc(tx(l))+'</span>'}
 function mnRow(r,who){var key=r.k+':'+r.id,u=MN.url[key],sign=who=='admin'?'':((who=='shop'&&r.k=='pay')||(who=='me'&&r.k=='ref')?'+':'−'),
-icon={pay:'🧾',com:'🏷️',ref:'↩️'}[r.k],kind={pay:'Order payment',com:'Service fee passed on',ref:'Refund'}[r.k];
+icon={pay:'฿',com:'%',ref:'↺'}[r.k],kind={pay:'Order payment',com:'Service fee passed on',ref:'Refund'}[r.k];
 var h='<div style="padding:12px 0;border-top:1px solid var(--ln)"><div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="font-size:20px;line-height:1.3">'+icon+'</span><div style="flex:1;min-width:0">'
 +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(tx(kind))+' · '+esc(r.code||'')+'</b><b style="white-space:nowrap'+(sign=='+'?';color:#1a7f37':'')+'">'+sign+m$(r.amt)+'</b></div>'
 +'<span class="mu" style="font-size:14px">'+esc(r.from)+' → '+esc(r.to)+' · '+esc(r.t?shDate(r.t):'')+'</span><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">'+mnPill(r)+(r.ref?'<span class="mu" style="font-size:12px">'+tx('Ref')+' '+esc(r.ref)+'</span>':'')+'</div>';
@@ -3048,7 +3048,7 @@ var steps=[[!!(s.description&&s.logo_path),'Shop logo and description','store'],
 var done=steps.filter(function(x){return x[0]}).length;if(done==steps.length)return act;
 return act+'<div class="cd" style="padding:14px 16px;margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">'+tx('Get your shop ready')+'</h3><span class="mu">'+done+' / '+steps.length+'</span></div>'
 +'<div style="height:6px;border-radius:6px;background:var(--ln);margin:8px 0 6px;overflow:hidden"><div style="height:100%;width:'+Math.round(done/steps.length*100)+'%;background:#1a7f37"></div></div>'
-+steps.map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)"><span>'+(x[0]?'✅ ':'⬜ ')+esc(tx(x[1]))+'</span>'+(x[0]?'':'<button type="button" class="btn g s" data-a="sl_tab" data-id="'+x[2]+'">'+tx('Do it')+'</button>')+'</div>'}).join('')
++steps.map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)"><span>'+(x[0]?'✓ ':'○ ')+esc(tx(x[1]))+'</span>'+(x[0]?'':'<button type="button" class="btn g s" data-a="sl_tab" data-id="'+x[2]+'">'+tx('Do it')+'</button>')+'</div>'}).join('')
 +'<p class="mu" style="margin:6px 0 0;font-size:13px">'+tx('PromptPay, shipping fee and contacts are in the Orders tab. Logo and description are in Store Profile.')+'</p></div>'}
 // shortcuts to every part of the shop (used on the home page and the profile card)
 function slLinks(){var w=SL.wait||0;return '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href="#/partner/prod">'+tx('My products')+'</a><a class="btn g s" href="#/partner/edit">'+tx('+ Add product')+'</a>'
@@ -3123,7 +3123,7 @@ function gplay(){gclose();var g=gmake();if(!g){toast('No outfits available for t
 GC.res={id:g.o.id};GC.saved=false;GC.shop=false;GX.done=false;
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,win=gxStyle(g.o),h=gxHue(win),all=SK(),pre=GC.st!='All Styles'||all.length<2;
 var ov=document.createElement('div');ov.id='gov';ov.className='gov gx';ov.style.setProperty('--h',h);ov.setAttribute('role','dialog');ov.setAttribute('aria-label',tx('Gacha'));
-ov.innerHTML='<button type="button" class="gsnd gxsnd" data-a="gx_snd">'+(GX.snd?'🔊':'🔇')+'</button><button type="button" class="gskip" data-a="g_skip">'+tx('Skip')+' ›</button>'
+ov.innerHTML='<button type="button" class="gsnd gxsnd" data-a="gx_snd">'+(GX.snd?'♪':'×')+'</button><button type="button" class="gskip" data-a="g_skip">'+tx('Skip')+' ›</button>'
 +'<div class="gx1"'+(pre?' hidden':'')+'><p class="gxm">'+tx('Which style will you get?')+'</p><div class="gxw"><div class="gxs"></div></div></div>'
 +'<div class="gx2"'+(pre?'':' hidden')+'><p class="gxm">'+tx('Your style is…')+'</p><h2 class="gxsn">'+esc(tx(win))+'</h2>'
 +'<button type="button" class="gxc" data-a="gx_flip" aria-label="'+esc(tx('Tap to reveal'))+'" hidden><span class="gxci"><span class="gxf gxb">?<small>STYLE PLAY</small></span><span class="gxf gxfr">'+gvis(g.o,1)+'</span></span></button>'
@@ -3146,7 +3146,7 @@ function gxFlip(){var ov=document.getElementById('gov');if(!ov||GX.done)return;v
 c.classList.remove('wait');c.classList.add('open');ov.querySelector('.gxhint').hidden=true;var o=GC.res&&getO(GC.res.id);
 GT.push(setTimeout(function(){ov.querySelector('.gxon').textContent=o?o.n:'';gxChime();gconf(ov,70);ov.querySelector('.gfl')&&ov.querySelector('.gfl').classList.add('on')},500));GT.push(setTimeout(gfin,2900))}
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="gx_flip"],[data-a="gx_snd"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();
-if(b.getAttribute('data-a')=='gx_flip'){gxFlip();return}GX.snd=!GX.snd;try{localStorage.setItem('gx_snd',GX.snd?'1':'0')}catch(x){}b.textContent=GX.snd?'🔊':'🔇'},true);
+if(b.getAttribute('data-a')=='gx_flip'){gxFlip();return}GX.snd=!GX.snd;try{localStorage.setItem('gx_snd',GX.snd?'1':'0')}catch(x){}b.textContent=GX.snd?'♪':'×'},true);
 (function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Which style will you get?':'จะได้สไตล์ไหนกันนะ?','Your style is…':'สไตล์ของคุณคือ…','Tap to reveal':'แตะเพื่อเปิด','Tap the card to reveal!':'แตะการ์ดเพื่อเปิด!','Gacha':'กาชา','Skip':'ข้าม'});
 // ==================== SIZES: tap-to-pick size buttons in the product form (Partner Center + Admin) ====================
 // Stored exactly as before: a comma-separated text ("S, M, L"), so stock, cart and checkout keep working.
@@ -3653,7 +3653,7 @@ document.addEventListener('click',function(e){var b=e.target.closest?e.target.cl
 <script>
 // ---------- gacha: pick which parts to shuffle (head to toe), shuffle from my saved items, and re-roll one piece at a time (no cost, all in the browser) ----------
 GC.src=GC.src||'all';GC.tmp=[];GC.parts=GC.parts||{hat:1,top:1,outer:1,bottom:1,shoes:1,bag:1,acc:1};
-var GF_PARTS=[['hat','🧢','Hat'],['top','👕','Top / dress'],['outer','🧥','Outerwear'],['bottom','👖','Pants / skirt'],['shoes','👟','Shoes'],['bag','👜','Bag'],['acc','💍','Accessories']];
+var GF_PARTS=[['hat','','Hat'],['top','','Top / dress'],['outer','','Outerwear'],['bottom','','Pants / skirt'],['shoes','','Shoes'],['bag','','Bag'],['acc','','Accessories']];
 function gfPart(i){var k=lkGrp(P[i]);return k=='dress'?'top':k}
 function gfSrc(){var st=GC.st,ids=GC.src=='fav'?(S.f&&S.f.p||[]).filter(function(i){return P[i]}):Object.keys(P).filter(function(i){return st=='All Styles'||P[i].styles.indexOf(st)>-1});return ids}
 function gfGroups(ids){var g={};(ids||gfSrc()).forEach(function(i){var k=lkGrp(P[i]);(g[k]=g[k]||[]).push(i)});return g}
@@ -3684,7 +3684,7 @@ var gfPage0=gacha;gacha=function(){var h=gfPage0(),f=GC.src=='fav',n=(S.f&&S.f.p
   var k=h.indexOf('<div class="gch">');if(k<0)k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+src+h.slice(k);
   k=h.indexOf('<div style="text-align:center;margin:20px 0 26px">');if(k>=0)h=h.slice(0,k)+parts+h.slice(k);
   var o=GC.res&&getO(GC.res.id),gt=h.indexOf('<div class="gact">');
-  if(o&&gt>=0){var rows='<div class="gfsw" style="margin:4px 0 14px"><p class="lb" style="margin:0 0 6px">'+tx('Change one piece')+'</p>'+o.it.map(function(i,n){var p=P[i];if(!p)return '';var pt=GF_PARTS.filter(function(x){return x[0]==gfPart(i)})[0]||['','•',''];return '<div class="rw" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.n)+'</span><button type="button" class="btn g s" data-a="gf_sw" data-id="'+n+'" aria-label="'+esc(tx('Shuffle this piece'))+'">🔁</button></div>'}).join('')+'</div>';h=h.slice(0,gt)+rows+h.slice(gt)}
+  if(o&&gt>=0){var rows='<div class="gfsw" style="margin:4px 0 14px"><p class="lb" style="margin:0 0 6px">'+tx('Change one piece')+'</p>'+o.it.map(function(i,n){var p=P[i];if(!p)return '';var pt=GF_PARTS.filter(function(x){return x[0]==gfPart(i)})[0]||['','•',''];return '<div class="rw" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.n)+'</span><button type="button" class="btn g s" data-a="gf_sw" data-id="'+n+'" aria-label="'+esc(tx('Shuffle this piece'))+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button></div>'}).join('')+'</div>';h=h.slice(0,gt)+rows+h.slice(gt)}
   return h};
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-a="gf_src"],[data-a="gf_part"],[data-a="gf_sw"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
   if(a=='gf_src'){GC.src=id;GC.res=null;render()}else if(a=='gf_part'){GC.parts[id]=GC.parts[id]?0:1;render()}else gfSwap(+id)},true);
@@ -4340,6 +4340,104 @@ var css=document.createElement('style');css.textContent=
 +'.cpz .rwa{width:36px;height:36px;margin-top:-21px}.cpz .rwx.rwr::after,.cpz .rwx.rwl::before{width:36px}';
 document.head.appendChild(css);
 TX.item=TX.item||'สินค้า';
+})();
+</script>
+
+<script>
+// ==================== GACHA 3 (2026-12-19): quiz before the spin, a bigger reveal, history + style collection ====================
+// - "Answer 3 questions" picks the style that fits the answers, then the normal wheel + card run and land on a look of that style.
+// - Reveal: light rays and a glowing border behind the face-down card; on open a flash, the card grows, the name types in and the price counts up.
+// - History (this device only): last pulls as a strip, pulls today, and which of the styles the player has collected so far.
+(function(){
+if(typeof window.gplay!='function'||typeof window.gmake!='function')return;
+var G3={want:null,why:'',q:null,qi:0,ans:[]};
+var QS=[
+ {q:'Where are you going today?',a:[['Cafe date or a day out',{Korean:2,Casual:1}],['Class or work',{Minimal:2,Casual:1}],['Night out or a concert',{Streetwear:2,Y2K:1}],['Staying in, keeping it easy',{Casual:2,Minimal:1}]]},
+ {q:'Which colours feel like you?',a:[['Soft pastels',{Korean:2,Y2K:1}],['Black, white and grey',{Minimal:2,Streetwear:1}],['Bright and bold',{Y2K:2,Streetwear:1}],['Denim and earth tones',{Casual:2,Korean:1}]]},
+ {q:'How do you want to look?',a:[['Clean and effortless',{Minimal:2,Korean:1}],['Cute and sweet',{Korean:1,Y2K:2}],['Cool with attitude',{Streetwear:2}],['Comfy but put together',{Casual:2,Minimal:1}]]}];
+// ---- history (this device) ----
+function hist(){try{var h=JSON.parse(localStorage.getItem('gx_hist')||'[]');return Array.isArray(h)?h.filter(function(x){return x&&typeof x.id=='string'}).slice(0,30):[]}catch(e){return []}}
+function addHist(id,st){var h=hist();h.unshift({id:id,s:st||'',t:Date.now()});try{localStorage.setItem('gx_hist',JSON.stringify(h.slice(0,30)))}catch(e){}}
+function today(h){var d=new Date().toDateString();return h.filter(function(x){return new Date(x.t).toDateString()==d}).length}
+// ---- pick a look of the wanted style when the quiz chose one ----
+var gm0=window.gmake;window.gmake=function(){var g=gm0.apply(this,arguments);if(!g||!G3.want)return g;var w=G3.want;G3.want=null;
+ var L=g.pool.filter(function(o){return (o.styles||[]).indexOf(w)>-1||String(combo(o.it||[])).split(' + ').indexOf(w)>-1});if(!L.length)return g;
+ return {o:L[Math.floor(Math.random()*L.length)],pool:g.pool}};
+var gp0=window.gplay;window.gplay=function(){var r=gp0.apply(this,arguments);var ov=document.getElementById('gov'),o=GC.res&&getO(GC.res.id);
+ if(o){addHist(o.id,window.gxStyle?gxStyle(o):'')}
+ if(ov){var s2=ov.querySelector('.gx2'),c=ov.querySelector('.gxc');if(s2&&c&&!s2.querySelector('.g3rays')){var ry=document.createElement('div');ry.className='g3rays';s2.insertBefore(ry,c);
+   var b=c.querySelector('.gxb');if(b)b.innerHTML='<span class="g3mono">SP</span><small>STYLE PLAY</small>'}
+  var sn=ov.querySelector('.gxsnd');if(sn)sn.innerHTML=icon()}
+ return r};
+function icon(){return GX.snd?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="gx_snd"]');if(b)setTimeout(function(){b.innerHTML=icon()},0)});
+// ---- the bigger reveal ----
+var gf0=window.gxFlip;if(typeof gf0=='function')window.gxFlip=function(){var ov=document.getElementById('gov'),was=window.GX&&GX.done;gf0.apply(this,arguments);if(!ov||was||!GX.done)return;
+ ov.classList.add('g3boom');var o=GC.res&&getO(GC.res.id);
+ GT.push(setTimeout(function(){var h=ov.querySelector('.gxon');if(!h||!o)return;h.textContent='';h.classList.add('g3type');var s=String(o.n),i=0;(function step(){h.textContent=s.slice(0,++i);if(i<s.length)GT.push(setTimeout(step,45))})();
+  var p=document.createElement('p');p.className='g3price';h.parentNode.insertBefore(p,h.nextSibling);var tot0=tot(o.it),t0=performance.now();(function cnt(now){var x=Math.min(1,((now||performance.now())-t0)/900);p.textContent=tx('Whole look')+' '+m$(Math.round(tot0*(1-Math.pow(1-x,3))));if(x<1)requestAnimationFrame(cnt)})();
+  if(G3.why){var w=document.createElement('p');w.className='g3why';w.textContent=G3.why;p.parentNode.insertBefore(w,p.nextSibling)}},560))};
+// ---- quiz ----
+function quiz(){var q=QS[G3.qi];return '<div class="g3q" id="g3q" role="dialog" aria-label="'+esc(tx('Find my style'))+'"><button type="button" class="gskip" data-g3="close">'+tx('Close')+'</button>'
+ +'<div class="g3in"><div class="g3dots">'+QS.map(function(_,i){return '<i class="'+(i<G3.qi?'done':i==G3.qi?'on':'')+'"></i>'}).join('')+'</div><p class="g3n">'+(G3.qi+1)+' / '+QS.length+'</p><h2>'+esc(tx(q.q))+'</h2>'
+ +'<div class="g3a">'+q.a.map(function(a,i){return '<button type="button" data-g3="a" data-i="'+i+'" style="--d:'+(i*.07)+'s"><span>'+String.fromCharCode(65+i)+'</span>'+esc(tx(a[0]))+'</button>'}).join('')+'</div></div></div>'}
+function showQ(){var old=document.getElementById('g3q');if(old)old.remove();document.body.insertAdjacentHTML('beforeend',quiz());document.body.style.overflow='hidden'}
+function finish(){var sc={},K=SK();K.forEach(function(k){sc[k]=0});G3.ans.forEach(function(a,qi){var m=QS[qi].a[a][1];Object.keys(m).forEach(function(k){if(k in sc)sc[k]+=m[k]})});
+ var best=K.slice().sort(function(a,b){return sc[b]-sc[a]||Math.random()-.5})[0];G3.want=best;
+ G3.why=tx('Picked for you from your answers:')+' '+G3.ans.map(function(a,qi){return tx(QS[qi].a[a][0])}).join(' · ');
+ var el=document.getElementById('g3q');if(el)el.remove();document.body.style.overflow='';GC.st='All Styles';gplay()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-g3]');if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-g3');
+ if(a=='start'){G3.qi=0;G3.ans=[];showQ()}
+ else if(a=='close'){var el=document.getElementById('g3q');if(el)el.remove();document.body.style.overflow=''}
+ else if(a=='a'){b.classList.add('pick');G3.ans[G3.qi]=+b.getAttribute('data-i');setTimeout(function(){if(G3.qi<QS.length-1){G3.qi++;showQ()}else finish()},260)}
+ else if(a=='hist'){var id=b.getAttribute('data-id');if(getO(id))go('#/look/'+id)}},true);
+// a plain spin clears the quiz reason
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="g_roll"]');if(b)G3.why=''},true);
+// ---- gacha page: quiz button, history strip, style collection ----
+var ga0=window.gacha;window.gacha=function(){var h=ga0.apply(this,arguments);if(typeof h!='string')return h;
+ var H=hist(),seen={},got=[];H.forEach(function(x){if(x.s&&!seen[x.s]){seen[x.s]=1;got.push(x.s)}});var K=SK(),n=K.filter(function(k){return seen[k]}).length;
+ var L=[],ids={};H.forEach(function(x){if(L.length<8&&!ids[x.id]&&getO(x.id)){ids[x.id]=1;L.push(getO(x.id))}});
+ var blk='<div class="g3box"><button type="button" class="g3quiz" data-g3="start"><b>'+tx('Answer 3 questions, get a look that fits you')+'</b><span>'+tx('Takes 10 seconds')+'</span></button>'
+ +'<div class="g3col"><div class="g3ch"><b>'+tx('Style collection')+'</b><span>'+n+' / '+K.length+'</span></div><div class="g3bar"><i style="width:'+(K.length?n/K.length*100:0)+'%"></i></div>'
+ +'<div class="g3st">'+K.map(function(k){return '<span class="'+(seen[k]?'got':'')+'" style="--h:'+(STY[k]?STY[k].h:280)+'">'+esc(tx(dn(k)))+'</span>'}).join('')+'</div>'
+ +'<p class="mu" style="margin:8px 0 0;font-size:13px">'+(n<K.length?tx('Keep spinning to collect every style.'):tx('You collected every style!'))+(H.length?' · '+tx('Spins today')+' '+today(H):'')+'</p></div>'
+ +(L.length?'<div class="g3h"><b>'+tx('Your recent spins')+'</b><div class="g3hr">'+L.map(function(o){return '<button type="button" data-g3="hist" data-id="'+esc(o.id)+'" aria-label="'+esc(o.n)+'">'+(o.cover?'<img src="'+esc(sbImg(o.cover))+'" alt="" loading="lazy">':'<i class="g3ph">'+esc(String(o.n).charAt(0))+'</i>')+'<span>'+esc(o.n)+'</span></button>'}).join('')+'</div></div>':'')+'</div>';
+ var k=h.indexOf('<section id="gres"');if(k<0)k=h.lastIndexOf('</div>');return h.slice(0,k)+blk+h.slice(k)};
+var css=document.createElement('style');css.textContent=
+'.g3box{max-width:640px;margin:0 auto 26px;display:flex;flex-direction:column;gap:14px}'
++'.g3quiz{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;border-radius:20px;padding:18px 20px;color:#fff;background:linear-gradient(120deg,#5b2a86,#d9488f 60%,#ff9a6b);background-size:200% 100%;box-shadow:0 12px 30px rgba(217,72,143,.3);font:inherit}'
++'.g3quiz b{font-size:17px}.g3quiz span{font-size:13px;opacity:.85}'
++'.g3col,.g3h{background:#fff;border-radius:20px;padding:16px;border:1px solid #efeaf6}.g3ch{display:flex;justify-content:space-between;align-items:baseline}.g3ch span{font-weight:800}'
++'.g3bar{height:8px;border-radius:9px;background:#efeaf6;margin:8px 0 10px;overflow:hidden}.g3bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8d55c7,#d9488f);transition:width .8s}'
++'.g3st{display:flex;flex-wrap:wrap;gap:6px}.g3st span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:#f2f0f6;color:#aaa3b8;border:1px dashed #d8d2e3}'
++'.g3st span.got{background:hsl(var(--h) 80% 92%);color:hsl(var(--h) 60% 32%);border:1px solid hsl(var(--h) 60% 78%)}'
++'.g3hr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:10px}.g3hr::-webkit-scrollbar{display:none}.g3hr button{flex:none;width:92px;border:0;background:none;padding:0;text-align:left;font:inherit}.g3hr button>*:first-child{width:92px;height:118px;border-radius:14px;overflow:hidden;object-fit:cover;display:block}.g3hr span{display:block;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.g3ph{display:grid!important;place-items:center;font-style:normal;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(150deg,#8d55c7,#d9488f)}'+'.g3q{position:fixed;inset:0;z-index:310;background:radial-gradient(circle at 50% 30%,#3a2158,#0b0a1a 75%);color:#fff;display:grid;place-items:center;padding:20px}'
++'.g3in{width:min(520px,100%);text-align:center}.g3dots{display:flex;gap:6px;justify-content:center}.g3dots i{width:26px;height:5px;border-radius:9px;background:rgba(255,255,255,.2)}.g3dots i.on{background:#e7a9d4}.g3dots i.done{background:#8d55c7}'
++'.g3n{margin:14px 0 2px;font-size:12px;letter-spacing:.2em;opacity:.7}.g3in h2{margin:0 0 20px;font-size:clamp(24px,6.5vw,34px);line-height:1.2}'
++'.g3a{display:grid;gap:10px}.g3a button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:18px;padding:15px 16px;font:inherit;font-size:16px;font-weight:600}'
++'.g3a button span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:13px;font-weight:800}'
++'.g3a button.pick{background:#fff;color:#21152f;transform:scale(1.03)}.g3a button.pick span{background:#d9488f;color:#fff}'
++'.g3rays{position:absolute;left:50%;top:58%;width:720px;height:720px;margin:-360px;border-radius:50%;pointer-events:none;z-index:0;opacity:.55;background:repeating-conic-gradient(from 0deg,hsl(var(--h) 90% 70% / .35) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}'
++'.gx .gx2{position:relative}.gx .gxc{z-index:1}.gx .gxm,.gx .gxsn,.gx .gxhint,.gx .gxon{position:relative;z-index:1}'
++'.gxb{overflow:hidden}.gxb::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.9) 80%,transparent 90%);z-index:0}.gxb::after{content:"";position:absolute;inset:4px;border-radius:17px;background:inherit;background:linear-gradient(150deg,hsl(var(--h) 80% 58%),hsl(calc(var(--h) + 50) 80% 42%));z-index:0}'
++'.g3mono{position:relative;z-index:1;font-size:74px;font-weight:900;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.95)}.gxb small{z-index:1}'
++'.g3boom .gxon{margin-top:18px}.g3boom .gxc{transform:scale(1.05);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}.g3boom::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;z-index:2;animation:g3flash .7s ease-out forwards}'
++'.g3price{position:relative;z-index:1;margin:2px 0 0;font-size:20px;font-weight:800;color:hsl(var(--h) 95% 82%)}.g3why{position:relative;z-index:1;margin:6px auto 0;max-width:420px;font-size:13px;opacity:.8}'
++'.g3type::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;background:currentColor;vertical-align:-2px;animation:gxblink .8s steps(1) infinite}'
++'@keyframes g3flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}'
++'@media (prefers-reduced-motion:no-preference){.g3rays{animation:g3spin 14s linear infinite}.g3boom .g3rays{animation:g3spin 2.4s linear infinite;opacity:1;transform:scale(1.25);transition:opacity .4s,transform .6s}.gxb::before{animation:g3spin 2.2s linear infinite}'
++' .g3quiz{animation:g3sh 4s ease-in-out infinite}.g3a button{animation:g3in .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}.g3in h2{animation:g3in .5s cubic-bezier(.2,.8,.2,1) both}'
++' @keyframes g3spin{to{transform:rotate(360deg)}}@keyframes g3sh{50%{background-position:100% 0}}@keyframes g3in{from{opacity:0;transform:translateY(16px)}}}'
++'.g3boom .g3rays{opacity:1}';
+document.head.appendChild(css);
+(function(o){Object.keys(o).forEach(function(k){if(!TX[k])TX[k]=o[k]})})({'Where are you going today?':'วันนี้จะไปไหน?','Cafe date or a day out':'คาเฟ่ เดต หรือเที่ยวเล่น','Class or work':'ไปเรียนหรือทำงาน','Night out or a concert':'เที่ยวกลางคืนหรือไปคอนเสิร์ต','Staying in, keeping it easy':'อยู่บ้านสบาย ๆ',
+'Which colours feel like you?':'สีแบบไหนที่เป็นคุณ?','Soft pastels':'พาสเทลนุ่ม ๆ','Black, white and grey':'ขาว ดำ เทา','Bright and bold':'สีสดจัดจ้าน','Denim and earth tones':'ยีนส์และโทนเอิร์ธ',
+'How do you want to look?':'อยากให้คนเห็นคุณแบบไหน?','Clean and effortless':'เรียบ ๆ แต่ดูดี','Cute and sweet':'น่ารักหวาน ๆ','Cool with attitude':'เท่ มีแอตติจูด','Comfy but put together':'สบายแต่ดูตั้งใจแต่ง',
+'Find my style':'หาสไตล์ของฉัน','Close':'ปิด','Picked for you from your answers:':'เลือกจากคำตอบของคุณ:','Whole look':'ทั้งลุค',
+'Answer 3 questions, get a look that fits you':'ตอบ 3 ข้อ แล้วสุ่มลุคที่ใช่สำหรับคุณ','Takes 10 seconds':'ใช้เวลาแค่ 10 วินาที','Style collection':'สะสมสไตล์',
+'Keep spinning to collect every style.':'สุ่มต่อเพื่อสะสมให้ครบทุกสไตล์','You collected every style!':'คุณสะสมครบทุกสไตล์แล้ว!','Spins today':'วันนี้สุ่มไปแล้ว','Your recent spins':'ลุคที่คุณสุ่มได้ล่าสุด'});
+if(/^#\/gacha/.test(location.hash)&&window.render)render();
 })();
 </script>
 
