@@ -50,7 +50,7 @@ h2,.h2{font-size:clamp(26px,4vw,40px);font-weight:800}h1.h2{font-size:clamp(30px
 .pl{display:inline-block;padding:7px 16px;border-radius:12px;font-size:13px;background:#fff;box-shadow:0 4px 14px -6px rgba(15,16,20,.2)}
 .sb{max-width:540px;margin:0 auto 26px;color:var(--mu);font-size:16px}.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .rw3{height:250px;margin-top:44px;position:relative}
-.rc{position:absolute;left:50%;top:10px;width:124px;margin-left:-62px;border-radius:14px;overflow:hidden;box-shadow:0 24px 40px -10px rgba(60,40,90,.35);backface-visibility:hidden;will-change:transform}
+.rcw{aspect-ratio:4/5;background:linear-gradient(160deg,#efe9f7,#ddd2ee)}.rc{position:absolute;left:50%;top:10px;width:124px;margin-left:-62px;border-radius:14px;overflow:hidden;box-shadow:0 24px 40px -10px rgba(60,40,90,.35);backface-visibility:hidden;will-change:transform}
 .hh>*{animation:up .9s cubic-bezier(.16,1,.3,1) both}.hh>:nth-child(2){animation-delay:.08s}.hh>:nth-child(3){animation-delay:.16s}.hh>:nth-child(4){animation-delay:.24s}.rw3{animation:fi 1.2s .4s both}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes fi{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.hh>*,.rw3{animation:none}*{transition:none!important}}
@@ -367,8 +367,10 @@ function brk(ids){return ids.map(function(i){var p=P[i];return(LBL[GRP[p.cat]]||
 function pill(k){return '<span class="sp2" style="background:hsl('+(STY[k]?STY[k].h:200)+' 70% 88%)">'+esc(k)+'</span>'}
 function chips(list,cur,act){return '<div class="ch">'+list.map(function(x){return '<button type="button" class="'+(x==cur?'on':'')+'" data-a="'+act+'" data-id="'+x+'">'+x+'</button>'}).join('')+'</div>'}
 // ---------- pages ----------
-function rcard(o){return '<div class="rc"><div style="position:relative">'+(o.cover?co(o.it):(lkCollage(o.it,'l:'+o.id)||co(o.it)))+(o.cover?'<img class="cvimg" src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" draggable="false" onerror="this.remove()" style="position:absolute;inset:0;height:100%;border-radius:0">':'')+'</div></div>'}
-function home(){var rs=OUT.filter(function(o){return o.cover}).concat(OUT.filter(function(o){return !o.cover})).slice(0,8),ring=[0,1,2].map(function(){return rs.map(rcard).join('')}).join('');
+function rcard(o){return '<div class="rc"><div style="position:relative">'+(o.cover?'<div style="visibility:hidden">'+co(o.it)+'</div><img class="cvimg" src="'+esc(sbImg(o.cover))+'" alt="'+esc(o.n)+'" draggable="false" onerror="this.previousSibling.style.visibility=\'\';this.remove()" style="position:absolute;inset:0;height:100%;border-radius:0">':(lkCollage(o.it,'l:'+o.id)||co(o.it)))+'</div></div>'}
+// while the real catalogue is still loading, show empty frames instead of the built-in sample pictures
+function catWait(){return !window.claude&&typeof SBC=='object'&&!!SBC&&!SBC.tried}
+function home(){var rs=OUT.filter(function(o){return o.cover}).concat(OUT.filter(function(o){return !o.cover})).slice(0,8),ring=catWait()?new Array(25).join('<div class="rc rcw"></div>'):[0,1,2].map(function(){return rs.map(rcard).join('')}).join('');
 return '<section class="hero"><div class="w hh">'+(window.slHome?slHome():'')+'<p class="pl">Find your fashion style</p><h1>Discover your style.<br>Play with fashion.</h1><p class="sb">Pick a style you love, build outfits piece by piece, and mix Korean, Y2K, streetwear and more into a look that is yours.</p><div class="cta"><a class="btn" href="#/discover">Explore Styles</a><a class="btn g" href="#/builder">Start Creating</a><a class="btn g" href="#/gacha">Random Outfit</a></div>'+(window.uxShopLink?uxShopLink():'')+(window.SL&&SL.mem?'':'<p style="margin:14px 0 0"><a class="btn g s" href="#/sell">'+(LG()=='th'?'มีร้านแฟชั่น? มาขายกับ STYLE PLAY':'Own a fashion shop? Sell on STYLE PLAY')+'</a></p>')+'<div class="soon" style="justify-content:center;margin-top:22px">'+SK().map(function(k){return '<a href="#/style/'+k+'"><span>'+k+'</span></a>'}).join('')+'</div></div>'+((window.sfFeed&&sfFeed())||('<div class="rw3" id="ring">'+ring+'</div><p class="mu" style="padding:4px 0 22px">← Drag the looks to spin →</p>'))+'</section>'
 +'<section class="sec w"><div class="sh"><h2>Popular styles</h2><a class="btn g s" href="#/discover">All styles</a></div><div class="g sg">'+SK().map(sc).join('')+'</div></section>'
 +'<section class="sec w"><div class="sh"><h2>Featured outfits</h2><a class="btn g s" href="#/discover">More looks</a></div><div class="g">'+(window.uxBuyFirst?uxBuyFirst:function(x){return x})(OUT.filter(function(o){return o.featured}).concat(OUT.filter(function(o){return !o.featured}))).slice(0,4).map(function(o){return oc(o)}).join('')+'</div></section>'+shHomeShops()
@@ -1425,7 +1427,9 @@ if(ch)try{save()}catch(e){}}
 // Reads published products of active stores from Supabase (public rows only; row-level security decides what is visible).
 // On your own domain these products are merged into the catalogue next to the built-in sample data.
 // Inside Claude the Claude database stays the source; here we only learn each product's Supabase id so clicks can be counted.
-var SBC={map:{},ready:false,busy:false,n:0};
+var SBC={map:{},ready:false,busy:false,tried:false,n:0};
+// if the catalogue cannot be reached, stop waiting and show the built-in pages
+setTimeout(function(){if(!SBC.tried&&!window.claude){SBC.tried=true;render()}},8000);
 function sbTxt(v,max){return typeof v=='string'?v.slice(0,max||200):''}
 function sbArr(v,max){return Array.isArray(v)?v.filter(function(x){return typeof x=='string'}).slice(0,20).map(function(x){return x.slice(0,max||40)}):[]}
 // ---------- buyer service fee ----------
@@ -1480,8 +1484,8 @@ var set={};r[7].data.forEach(function(x){if(x.key=='site'&&x.value&&typeof x.val
 var nDemo=docs.filter(function(d){return d.demo}).length,nReal=docs.length-nDemo;if(set.hideDemo&&nReal)docs=docs.filter(function(d){return !d.demo});
 // built-in samples are never shown in Supabase mode: a paused store's products must disappear, not fall back to the built-in copies
 {var have={};docs.forEach(function(d){have[d.id]=1});Object.keys(P0).forEach(function(k){if(!have[k])docs.push({id:k,published:false})})}
-if(!window.claude){CAT.products=docs;CAT.partners=parts;CAT.styles=sdoc;CAT.categories=cdoc;CAT.outfits=odoc;CAT.settings=[{id:'site',hideDemo:!!set.hideDemo}];applyCat()}
-}catch(e){SBC.ready=false}finally{SBC.busy=false}}
+if(!window.claude){SBC.tried=true;CAT.products=docs;CAT.partners=parts;CAT.styles=sdoc;CAT.categories=cdoc;CAT.outfits=odoc;CAT.settings=[{id:'site',hideDemo:!!set.hideDemo}];applyCat()}
+}catch(e){SBC.ready=false;if(!SBC.tried){SBC.tried=true;render()}}finally{SBC.busy=false}}
 // absolute image links (Supabase Storage) are used as they are; anything else is a Claude asset id
 function sbImg(i){return /^https:\/\//.test(i)||/^\/assets\/demo\/[\w\-]+\.jpg$/.test(i||'')||/^\/assets\/cut\/[\w\-]+\.(webp|png)$/.test(i||'')?i:'/_blob/'+i}
 // count one outbound click; never delays or blocks the link itself
@@ -4305,7 +4309,7 @@ function play(){var C=OUT.filter(function(o){return o.cover}).slice(0,3);
  +'<a class="hpt hpt2" href="#/builder"><div class="hpgrid"><i></i><i></i><i></i><i></i></div><b>'+tx('Build your own look')+'</b><span>'+tx('Mix pieces from different shops and styles into one outfit.')+'</span></a></div></section>'}
 function next(){var F=[['AI STYLIST','AI Stylist','Tell it where you are going, get a look.'],['TRY-ON','Virtual try-on','See an outfit on someone like you.'],['AVATAR','Avatar dress-up','Dress your own avatar with real pieces.'],['MBTI','Style by MBTI','Find the style that matches your type.']];
  return '<section class="hp hpr">'+head("WHAT'S NEXT",'Coming to STYLE PLAY','')+'<div class="hprow hpnx">'+F.map(function(f,i){return '<div class="hpf hpf'+i+'"><span class="hpw">'+f[0]+'</span><i class="hpsoon">'+tx('Coming soon')+'</i><b>'+tx(f[1])+'</b><p>'+tx(f[2])+'</p></div>'}).join('')+'</div></section>'}
-window.home=function(){var h=old.apply(this,arguments);if(typeof h!='string')return h;
+window.home=function(){var h=old.apply(this,arguments);if(typeof h!='string'||catWait())return h&&typeof h=='string'?h.replace(/<section class="sec w"><div class="sh"><h2>Popular styles[\s\S]*(?=<footer>)/,''):h;
  var i=h.indexOf('<section class="sec w"><div class="sh"><h2>Popular styles'),j=h.indexOf('<footer>');if(i<0||j<i)return h;
  return h.slice(0,i)+'<div class="hpz">'+styles()+lookbook()+shops()+play()+next()+'</div>'+h.slice(j)};
 // "pick one for me": spin through the cards, land on one, then open it
